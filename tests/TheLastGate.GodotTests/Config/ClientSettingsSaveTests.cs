@@ -46,4 +46,48 @@ public class ClientSettingsSaveTests
         AssertThat(file.GetValue("general", "depot_character_list", !isOn).AsBool()).IsEqual(isOn);
         AssertThat(ClientSettings.Load().DepotCharacterList).IsEqual(isOn);
     }
+
+    [TestCase]
+    public void TheWindowSize_IsSavedAsWindowSizeInDisplay()
+    {
+        var settings = ClientSettings.Load();
+        settings.WindowSize = new Vector2I(1600, 900);
+
+        settings.Save();
+        var file = new ConfigFile();
+        file.Load(SettingsPath);
+
+        AssertThat(file.GetValue("display", "window_size").AsVector2I()).IsEqual(new Vector2I(1600, 900));
+        AssertThat(ClientSettings.Load().WindowSize).IsEqual(new Vector2I(1600, 900));
+    }
+
+    [TestCase]
+    public void AFileWithoutAWindowSize_LoadsNoWindowSize()
+    {
+        var file = new ConfigFile();
+        file.Load(SettingsPath);
+        if (file.HasSectionKey("display", "window_size"))
+        {
+            file.EraseSectionKey("display", "window_size");
+        }
+
+        file.Save(SettingsPath);
+
+        AssertThat(ClientSettings.Load().WindowSize).IsNull();
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void WhetherTheWindowIsMaximized_IsSavedAsWindowMaximizedInDisplay(bool maximized)
+    {
+        var settings = ClientSettings.Load();
+        settings.WindowMaximized = maximized;
+
+        settings.Save();
+        var file = new ConfigFile();
+        file.Load(SettingsPath);
+
+        AssertThat(file.GetValue("display", "window_maximized", !maximized).AsBool()).IsEqual(maximized);
+        AssertThat(ClientSettings.Load().WindowMaximized).IsEqual(maximized);
+    }
 }

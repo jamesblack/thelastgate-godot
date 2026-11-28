@@ -22,6 +22,7 @@ public partial class ModalBackdrop : ColorRect
 
     private void CoverTheScreen()
     {
+        SetAnchorsPreset(LayoutPreset.TopLeft);
         GlobalPosition = Vector2.Zero;
         Size = GetViewportRect().Size;
     }
