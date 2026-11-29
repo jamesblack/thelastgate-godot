@@ -95,14 +95,8 @@ public partial class SettingsRow : ProceduralPanel
             Fill = ProceduralFill.Selected;
         };
 
-        // Moving onto a control inside the row counts as leaving it, so the fill only clears once the pointer is out.
         MouseExited += () =>
         {
-            if (GetGlobalRect().HasPoint(GetGlobalMousePosition()))
-            {
-                return;
-            }
-
             hovered = false;
             if (!selected)
             {

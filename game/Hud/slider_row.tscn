@@ -26,6 +26,7 @@ script = ExtResource("2_label")
 custom_minimum_size = Vector2(200, 11)
 layout_mode = 2
 size_flags_horizontal = 0
+mouse_filter = 1
 step = 5.0
 value = 100.0
 

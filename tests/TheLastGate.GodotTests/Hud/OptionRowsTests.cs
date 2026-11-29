@@ -10,6 +10,8 @@ namespace TheLastGate.GodotTests.Hud;
 [RequireGodotRuntime]
 public class OptionRowsTests
 {
+    private const int PointerProofSize = 1_000_000;
+
     private static SceneTree Tree => (SceneTree)Engine.GetMainLoop();
 
     [TestCase]
@@ -58,6 +60,39 @@ public class OptionRowsTests
 
         AssertThat(row.Fill).IsEqual(ProceduralFill.Selected);
         AssertThat(row.GetNode<KeyButton>("Line/Key")).IsNotNull();
+        row.Free();
+    }
+
+    // Godot counts the pointer as over a row only while the control under it passes the mouse on; one that stops it
+    // takes the hover away, and the row never hears the pointer leave from there.
+    [TestCase("res://Hud/option_row.tscn")]
+    [TestCase("res://Hud/keybind_row.tscn")]
+    [TestCase("res://Hud/slider_row.tscn")]
+    public void SettingsRow_NothingInsideStopsTheMouse(string path)
+    {
+        var row = Show(path);
+
+        var stopping = row.FindChildren("*", nameof(Control), true, false)
+            .OfType<Control>()
+            .Where(control => control.MouseFilter == Control.MouseFilterEnum.Stop)
+            .Select(control => row.GetPathTo(control).ToString())
+            .ToList();
+
+        AssertThat(stopping).IsEmpty();
+        row.Free();
+    }
+
+    [TestCase]
+    public void SettingsRow_MouseExited_ClearsTheFillWhereverThePointerIs()
+    {
+        var row = Show("res://Hud/keybind_row.tscn");
+        row.Position = new Vector2(-PointerProofSize / 2f, -PointerProofSize / 2f);
+        row.Size = new Vector2(PointerProofSize, PointerProofSize);
+        row.EmitSignal(Control.SignalName.MouseEntered);
+
+        row.EmitSignal(Control.SignalName.MouseExited);
+
+        AssertThat(row.Fill).IsEqual(ProceduralFill.None);
         row.Free();
     }
 
