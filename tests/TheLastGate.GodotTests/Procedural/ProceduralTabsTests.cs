@@ -99,6 +99,20 @@ public class ProceduralTabsTests
     }
 
     [TestCase]
+    public void OpenTab_PutsItsCornersOnItsOwnBottomCorners()
+    {
+        tabs.Select(1);
+        var open = Tabs()[1];
+        var left = (Control)Join(1, "Left");
+        var right = (Control)Join(1, "Right");
+
+        AssertThat(left.GlobalPosition - open.GlobalPosition).IsEqual(new Vector2(0, open.Size.Y - 3));
+        AssertThat(right.GlobalPosition - open.GlobalPosition).IsEqual(new Vector2(open.Size.X - 3, open.Size.Y - 3));
+        AssertThat(left.Size).IsEqual(new Vector2(3, 3));
+        AssertThat(right.Size).IsEqual(new Vector2(3, 3));
+    }
+
+    [TestCase]
     public void Tabs_SitAboveThePageOverlappingItsTopRing()
     {
         var page = tabs.GetNode<Control>("Page");
