@@ -3,6 +3,7 @@ using Godot;
 using TheLastGate.Assets;
 using TheLastGate.Characters;
 using TheLastGate.Config;
+using TheLastGate.Hotkeys;
 using TheLastGate.Hud;
 using TheLastGate.Procedural;
 using TheLastGate.Windows;
@@ -15,7 +16,9 @@ namespace TheLastGate.GodotTests.Hud;
 [RequireGodotRuntime]
 public class OptionsWindowViewTests
 {
+    private readonly List<(int Slot, string Text)> macroEdits = [];
     private readonly List<OptionsTab> tabs = [];
+    private string[] macroLines = [];
     private ClientSettings settings = null!;
     private OptionsWindowView view = null!;
     private OptionsWindow window = new();
@@ -31,6 +34,9 @@ public class OptionsWindowViewTests
         window.Toggle();
         tabs.Clear();
         view.TabChosen += tabs.Add;
+        macroLines = ["Play highroller", "High", "Low", "Payout", "", "", "", "", "", ""];
+        macroEdits.Clear();
+        view.MacroTextChanged += (slot, text) => macroEdits.Add((slot, text));
         Show();
         await Tree.ToSignal(Tree, SceneTree.SignalName.ProcessFrame);
     }
@@ -163,5 +169,95 @@ public class OptionsWindowViewTests
         AssertThat(accessibility.GetChild(accessibility.GetChildCount() - 1).Name.ToString()).IsEqual("CursorRow");
     }
 
-    private void Show() => view.ShowOptions(window, settings, new CharacterSettings());
+    [TestCase]
+    public void MacrosTab_ShowsTenRowsWithTheirLines()
+    {
+        var rows = view.GetNode("%MacroRows");
+
+        AssertThat(rows.GetChildCount()).IsEqual(Bindings.MacroCount);
+        AssertThat(MacroField(0).Text).IsEqual("Play highroller");
+        AssertThat(MacroField(3).Text).IsEqual("Payout");
+    }
+
+    [TestCase]
+    public void TypingInAMacro_FiresMacroTextChanged()
+    {
+        MacroField(1).EmitSignal(LineEdit.SignalName.TextChanged, "Hi");
+
+        AssertThat(macroEdits).ContainsExactly((1, "Hi"));
+    }
+
+    [TestCase]
+    public void AFieldBeingTypedIn_IsNotRefreshed()
+    {
+        var field = MacroField(1);
+        field.GrabFocus();
+        field.Edit();
+        macroLines[1] = "Higher";
+
+        Show();
+
+        AssertThat(field.Text).IsEqual("High");
+        AssertThat(MacroField(2).Text).IsEqual("Low");
+    }
+
+    [TestCase]
+    public void AFocusedFieldNoLongerBeingEdited_IsRefreshed()
+    {
+        var field = MacroField(1);
+        field.GrabFocus();
+        field.Edit();
+        field.Unedit();
+        macroLines[1] = "";
+
+        Show();
+
+        AssertThat(field.Text).IsEqual("");
+    }
+
+    [TestCase]
+    public void NothingInAMacroRow_StopsTheMouse()
+    {
+        var row = view.GetNode("%MacroRows").GetChild(0);
+
+        var stopping = row.FindChildren("*", nameof(Control), true, false)
+            .OfType<Control>()
+            .Where(control => control.MouseFilter == Control.MouseFilterEnum.Stop)
+            .Select(control => row.GetPathTo(control).ToString())
+            .ToList();
+
+        AssertThat(stopping).IsEmpty();
+    }
+
+    [TestCase]
+    public void MacroField_BeingTypedIn_IsATextField()
+    {
+        window.Show(OptionsTab.Macros);
+        Show();
+        var field = MacroField(0);
+
+        field.GrabFocus();
+        field.Edit();
+
+        AssertThat(TextFields.BeingTypedIn(view.GetViewport())).IsSame(field);
+    }
+
+    [TestCase]
+    public void OnTheMacrosTab_TheFooterShowsTheKeybindHint()
+    {
+        window.Show(OptionsTab.Macros);
+
+        Show();
+
+        AssertThat(view.GetNode<Label>("%FooterHint").Text).IsEqual("Click a key, then press the new one.");
+    }
+
+    private LineEdit MacroField(int slot) =>
+        view.GetNode("%MacroRows")
+            .GetChild(slot)
+            .FindChildren("*", nameof(LineEdit), true, false)
+            .OfType<LineEdit>()
+            .Single();
+
+    private void Show() => view.ShowOptions(window, settings, new CharacterSettings(), macroLines);
 }

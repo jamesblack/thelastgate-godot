@@ -15,6 +15,14 @@ public class KeybindsTabTests
     public void StartWithTheDefaults() => settings = new CharacterSettings();
 
     [TestCase]
+    public void Sections_LeaveTheMacrosToTheirOwnTab()
+    {
+        var rows = KeybindsTab.Sections(settings).SelectMany(section => section.Rows);
+
+        AssertThat(rows.Any(row => Bindings.MacroSlot(row.Id) != null)).IsFalse();
+    }
+
+    [TestCase]
     public void Sections_FollowTheCurrentClientsCategoryOrder()
     {
         var headings = KeybindsTab.Sections(settings).Select(section => section.Heading);
@@ -67,10 +75,10 @@ public class KeybindsTabTests
     }
 
     [TestCase]
-    public void Sections_ListEveryBindingThatIsNotASpell()
+    public void Sections_ListEveryBindingThatIsNotASpellOrAMacro()
     {
         var rows = KeybindsTab.Sections(settings).SelectMany(section => section.Rows).Count();
 
-        AssertThat(rows).IsEqual(Bindings.All.Count - Bindings.SpellCount);
+        AssertThat(rows).IsEqual(Bindings.All.Count - Bindings.SpellCount - Bindings.MacroCount);
     }
 }

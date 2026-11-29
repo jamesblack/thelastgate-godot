@@ -30,6 +30,9 @@ public sealed class ClientSettings
     private const string GeneralSection = "general";
     private const string WindowBackgroundsSection = "window_backgrounds";
     private const string AccessibilitySection = "accessibility";
+
+    // An early build kept the macro lines here; they now live in each server's macros file.
+    private const string OldMacrosSection = "macros";
     private const string WindowSizeKey = "window_size";
     private const string WindowMaximizedKey = "window_maximized";
 
@@ -220,7 +223,10 @@ public sealed class ClientSettings
                 SoundVolume = MaxSoundVolume;
                 break;
             case OptionsTab.Keybinds:
-                BindingActions.ResetAll();
+                BindingActions.Reset(binding => binding.Category != BindingCategory.Macro);
+                break;
+            case OptionsTab.Macros:
+                BindingActions.Reset(binding => binding.Category == BindingCategory.Macro);
                 break;
             case OptionsTab.Experimental:
                 ResetRows(IsOnTheExperimentalTab);
@@ -314,6 +320,11 @@ public sealed class ClientSettings
             LauncherSection,
             "character_fact_files",
             CharacterHistory.Entries.Select(entry => entry.FilePath).ToArray());
+        if (file.HasSection(OldMacrosSection))
+        {
+            file.EraseSection(OldMacrosSection);
+        }
+
         // Only bindings that differ from the defaults are kept, so one put back to its default, or one this client no
         // longer has such as the old gamma key, comes out of the file.
         var savedBindings = BindingRules.Saved(BindingActions.Defaults(), BindingActions.Current());

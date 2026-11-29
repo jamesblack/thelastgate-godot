@@ -14,6 +14,7 @@ public static class KeybindsTab
 {
     public static IReadOnlyList<KeybindSection> Sections(CharacterSettings settings) =>
         Enum.GetValues<BindingCategory>()
+            .Where(category => category != BindingCategory.Macro)
             .Select(category => new KeybindSection(
                 Bindings.CategoryName(category),
                 Bindings.All

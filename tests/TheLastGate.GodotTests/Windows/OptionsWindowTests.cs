@@ -37,13 +37,14 @@ public class OptionsWindowTests
     }
 
     [TestCase]
-    public void Tabs_KeepTheCurrentClientsThreeThenTheGodotDisplayAndExperimentalTabs()
+    public void Tabs_PutMacrosAfterKeybindsAndBeforeDisplay()
     {
         AssertThat(Enum.GetValues<OptionsTab>())
             .ContainsExactly(
                 OptionsTab.General,
                 OptionsTab.Audio,
                 OptionsTab.Keybinds,
+                OptionsTab.Macros,
                 OptionsTab.Display,
                 OptionsTab.Experimental);
     }

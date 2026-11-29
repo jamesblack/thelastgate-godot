@@ -52,8 +52,10 @@ public static class BindingActions
         }
     }
 
-    public static void ResetAll() =>
-        Apply(ProjectDefaults.Select(binding => new BindingChange(binding.Key, binding.Value)));
+    public static void Reset(Func<Binding, bool> which) =>
+        Apply(Bindings.All.Where(which).Select(binding => new BindingChange(binding.Id, ProjectDefaults[binding.Id])));
+
+    public static void ResetAll() => Reset(_ => true);
 
     public static InputEventKey ToEvent(KeyChord chord) => new()
     {

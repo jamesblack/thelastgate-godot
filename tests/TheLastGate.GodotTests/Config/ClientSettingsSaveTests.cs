@@ -48,6 +48,21 @@ public class ClientSettingsSaveTests
     }
 
     [TestCase]
+    public void Save_ErasesTheSpikesMacrosSection()
+    {
+        var spiked = new ConfigFile();
+        spiked.Load(SettingsPath);
+        spiked.SetValue("macros", "macro_1", "Play highroller");
+        spiked.Save(SettingsPath);
+
+        ClientSettings.Load().Save();
+        var file = new ConfigFile();
+        file.Load(SettingsPath);
+
+        AssertThat(file.HasSection("macros")).IsFalse();
+    }
+
+    [TestCase]
     public void TheWindowSize_IsSavedAsWindowSizeInDisplay()
     {
         var settings = ClientSettings.Load();

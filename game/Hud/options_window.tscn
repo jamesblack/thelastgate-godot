@@ -69,7 +69,7 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("7_tabs")
-Titles = PackedStringArray("General", "Audio", "Keybinds", "Display", "Experimental")
+Titles = PackedStringArray("General", "Audio", "Keybinds", "Macros", "Display", "Experimental")
 
 [node name="Page" type="Container" parent="Window/Frame/Layout/Body/Pages" unique_id=1756676960]
 layout_mode = 2
@@ -205,6 +205,32 @@ layout_mode = 2
 mouse_filter = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
+
+[node name="Macros" type="ScrollContainer" parent="Window/Frame/Layout/Body/Pages/Page" unique_id=1688420117]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Room" type="MarginContainer" parent="Window/Frame/Layout/Body/Pages/Page/Macros" unique_id=905126734]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/margin_right = 4
+
+[node name="Rows" type="VBoxContainer" parent="Window/Frame/Layout/Body/Pages/Page/Macros/Room" unique_id=1473985502]
+layout_mode = 2
+mouse_filter = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="MacrosHeading" parent="Window/Frame/Layout/Body/Pages/Page/Macros/Room/Rows" unique_id=1932716408 instance=ExtResource("6_heading")]
+layout_mode = 2
+Text = "Chat Macros"
+
+[node name="MacroRows" type="VBoxContainer" parent="Window/Frame/Layout/Body/Pages/Page/Macros/Room/Rows" unique_id=627104395]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
 
 [node name="Display" type="ScrollContainer" parent="Window/Frame/Layout/Body/Pages/Page" unique_id=914750859]
 layout_mode = 2

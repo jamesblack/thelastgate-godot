@@ -13,6 +13,7 @@ public enum BindingCategory
     Window,
     General,
     GuildCommands,
+    Macro,
 }
 
 // Hold bindings are read while their key is down instead of firing when it is pressed.
@@ -25,8 +26,10 @@ public sealed record Binding(string Id, string Name, BindingCategory Category)
 public static class Bindings
 {
     public const int SpellCount = 20;
+    public const int MacroCount = 10;
 
     private const string SpellPrefix = "spell_";
+    private const string MacroPrefix = "macro_";
 
     public static IReadOnlyList<Binding> All { get; } =
     [
@@ -63,6 +66,8 @@ public static class Bindings
         new("gc_move_hotkey", "Move", BindingCategory.GuildCommands),
         new("gc_buffs_hotkey", "Buffs", BindingCategory.GuildCommands),
         new("gc_transfer_hotkey", "Transfer", BindingCategory.GuildCommands),
+        .. Enumerable.Range(0, MacroCount)
+            .Select(slot => new Binding(MacroId(slot), $"Macro {slot + 1}", BindingCategory.Macro)),
     ];
 
     public static string CategoryName(BindingCategory category) => category switch
@@ -73,15 +78,23 @@ public static class Bindings
         BindingCategory.Window => "Window Hotkeys",
         BindingCategory.General => "General Hotkeys",
         BindingCategory.GuildCommands => "GC Commands",
+        BindingCategory.Macro => "Macros",
         _ => throw new UnreachableException(),
     };
 
     public static string SpellId(int slot) => $"{SpellPrefix}{slot + 1}";
 
-    public static int? SpellSlot(string id) =>
-        id.StartsWith(SpellPrefix, StringComparison.Ordinal)
-        && int.TryParse(id[SpellPrefix.Length..], out var number)
-        && number is >= 1 and <= SpellCount
+    public static string MacroId(int slot) => $"{MacroPrefix}{slot + 1}";
+
+    public static int? MacroSlot(string id) => Slot(id, MacroPrefix, MacroCount);
+
+    public static int? SpellSlot(string id) => Slot(id, SpellPrefix, SpellCount);
+
+    private static int? Slot(string id, string prefix, int count) =>
+        id.StartsWith(prefix, StringComparison.Ordinal)
+        && int.TryParse(id[prefix.Length..], out var number)
+        && number >= 1
+        && number <= count
             ? number - 1
             : null;
 }

@@ -301,6 +301,46 @@ gc_transfer_hotkey={
 "deadzone": 0.2,
 "events": []
 }
+macro_1={
+"deadzone": 0.2,
+"events": []
+}
+macro_2={
+"deadzone": 0.2,
+"events": []
+}
+macro_3={
+"deadzone": 0.2,
+"events": []
+}
+macro_4={
+"deadzone": 0.2,
+"events": []
+}
+macro_5={
+"deadzone": 0.2,
+"events": []
+}
+macro_6={
+"deadzone": 0.2,
+"events": []
+}
+macro_7={
+"deadzone": 0.2,
+"events": []
+}
+macro_8={
+"deadzone": 0.2,
+"events": []
+}
+macro_9={
+"deadzone": 0.2,
+"events": []
+}
+macro_10={
+"deadzone": 0.2,
+"events": []
+}
 
 [rendering]
 

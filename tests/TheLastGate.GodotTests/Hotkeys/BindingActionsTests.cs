@@ -45,6 +45,16 @@ public class BindingActionsTests
         ["gc_move_hotkey"] = null,
         ["gc_buffs_hotkey"] = null,
         ["gc_transfer_hotkey"] = null,
+        ["macro_1"] = null,
+        ["macro_2"] = null,
+        ["macro_3"] = null,
+        ["macro_4"] = null,
+        ["macro_5"] = null,
+        ["macro_6"] = null,
+        ["macro_7"] = null,
+        ["macro_8"] = null,
+        ["macro_9"] = null,
+        ["macro_10"] = null,
     };
 
     [AfterTest]

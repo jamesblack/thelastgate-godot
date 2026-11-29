@@ -8,6 +8,7 @@ using TheLastGate.Assets;
 using TheLastGate.Characters;
 using TheLastGate.Config;
 using TheLastGate.Hotkeys;
+using TheLastGate.Net;
 using TheLastGate.Procedural;
 using TheLastGate.Windows;
 using TheLastGate.World;
@@ -22,6 +23,9 @@ public partial class OptionsWindowView : Control
     private const string SliderRowScenePath = "res://Hud/slider_row.tscn";
     private const string KeybindSectionScenePath = "res://Hud/keybind_section.tscn";
     private const string KeybindRowScenePath = "res://Hud/keybind_row.tscn";
+    private const string TextFieldScenePath = "res://Procedural/text_field.tscn";
+    private const string MacroPlaceholder = "Chat line or /command";
+    private const int MacroLabelWidth = 52;
     private const string WaitingText = "Press key...";
     private const string WaitingHint = "ESC to cancel. DEL to un-bind.";
     private const string KeybindsHint = "Click a key, then press the new one.";
@@ -31,6 +35,9 @@ public partial class OptionsWindowView : Control
 
     private readonly Dictionary<string, KeyButton> keyButtons = [];
     private readonly Dictionary<string, Label> keyWarnings = [];
+    private readonly List<LineEdit> macroFields = [];
+    private readonly Dictionary<string, KeyButton> macroKeyButtons = [];
+    private readonly Dictionary<string, Label> macroKeyWarnings = [];
     private readonly Dictionary<ProceduralSlider, Label> valueLabels = [];
     private string? capturing;
     private IReadOnlyList<KeybindRow> shownKeybindRows = [];
@@ -87,10 +94,13 @@ public partial class OptionsWindowView : Control
 
     public event Action<string>? FontChosen;
 
+    public event Action<int, string>? MacroTextChanged;
+
     public override void _Ready()
     {
         StyleScrollBars();
         AddOptionRows();
+        AddMacroRows();
         ShowKeybinds(
             KeybindsTab.Sections(new CharacterSettings()),
             BindingActions.Current(),
@@ -175,7 +185,11 @@ public partial class OptionsWindowView : Control
         }
     }
 
-    public void ShowOptions(OptionsWindow window, ClientSettings? settings, CharacterSettings characterSettings)
+    public void ShowOptions(
+        OptionsWindow window,
+        ClientSettings? settings,
+        CharacterSettings characterSettings,
+        IReadOnlyList<string> macroLines)
     {
         capturing = window.Capturing;
         Visible = window.IsOpen;
@@ -214,8 +228,79 @@ public partial class OptionsWindowView : Control
 
         var bindings = BindingActions.Current();
         ShowKeybinds(KeybindsTab.Sections(characterSettings), bindings, settings.EnterToTalk, window);
+        ShowMacros(macroLines, bindings, settings.EnterToTalk, window);
         ShowTypingWarning(BindingRules.TypingHotkeysWarning(bindings, settings.EnterToTalk));
         ShowFooter(window);
+    }
+
+    private void AddMacroRows()
+    {
+        var rows = GetNode("%MacroRows");
+        var rowScene = GD.Load<PackedScene>(KeybindRowScenePath);
+        var fieldScene = GD.Load<PackedScene>(TextFieldScenePath);
+        for (var slot = 0; slot < Bindings.MacroCount; slot++)
+        {
+            var id = Bindings.MacroId(slot);
+            var rowNode = rowScene.Instantiate<Control>();
+            rowNode.Name = id;
+            var line = rowNode.GetNode("Line");
+            var label = line.GetNode<Label>("Text");
+            label.Text = $"Macro {slot + 1}";
+            label.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+            label.CustomMinimumSize = new Vector2(MacroLabelWidth, 0);
+            var field = fieldScene.Instantiate<LineEdit>();
+            field.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            field.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            field.PlaceholderText = MacroPlaceholder;
+            field.MaxLength = ChatPackets.MaxLength;
+            field.MouseFilter = MouseFilterEnum.Pass;
+            line.AddChild(field);
+            line.MoveChild(field, label.GetIndex() + 1);
+            macroFields.Add(field);
+
+            var keyButton = line.GetNode<KeyButton>("Key");
+            macroKeyButtons[id] = keyButton;
+            macroKeyWarnings[id] = line.GetNode<Label>("Warning");
+            if (!Engine.IsEditorHint())
+            {
+                var macroSlot = slot;
+                field.TextChanged += text => MacroTextChanged?.Invoke(macroSlot, text);
+                keyButton.Pressed += () => CaptureChosen?.Invoke(id);
+                line.GetNode<ProceduralButton>("Reset").Pressed += () => BindingResetChosen?.Invoke(id);
+            }
+
+            rows.AddChild(rowNode);
+        }
+
+        SeparateRows(rows);
+    }
+
+    // Each keystroke is saved and shown again, so the field being typed in keeps its own text and caret.
+    private void ShowMacros(
+        IReadOnlyList<string> macroLines,
+        IReadOnlyDictionary<string, KeyChord?> bindings,
+        bool enterToTalk,
+        OptionsWindow window)
+    {
+        for (var slot = 0; slot < Bindings.MacroCount; slot++)
+        {
+            var field = macroFields[slot];
+            var text = slot < macroLines.Count ? macroLines[slot] : "";
+            if (!field.IsEditing() && field.Text != text)
+            {
+                field.Text = text;
+            }
+
+            var id = Bindings.MacroId(slot);
+            var waiting = id == window.Capturing;
+            var keyButton = macroKeyButtons[id];
+            keyButton.Caption = waiting ? WaitingText : BindingRules.LongName(bindings[id]);
+            keyButton.Waiting = waiting;
+            keyButton.Tooltip = waiting ? WaitingHint : "";
+            var warning = BindingRules.TypingHotkeyWarning(bindings, id, enterToTalk);
+            macroKeyWarnings[id].Visible = warning != null;
+            macroKeyWarnings[id].TooltipText = warning ?? "";
+        }
     }
 
     public void ShowFontChoices(IReadOnlyList<FontOption> choices, string chosenId)
@@ -401,7 +486,7 @@ public partial class OptionsWindowView : Control
 
     private void ShowFooter(OptionsWindow window)
     {
-        var onKeybinds = window.Tab == OptionsTab.Keybinds;
+        var onKeybinds = window.Tab is OptionsTab.Keybinds or OptionsTab.Macros;
         Reset.Warning = window.ConfirmingReset;
         Reset.Caption = window.ConfirmingReset
             ? ConfirmResetText
