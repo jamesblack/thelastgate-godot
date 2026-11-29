@@ -12,18 +12,10 @@ public sealed class NoteStoreTests
 {
     private const int HeaderSize = 16;
 
-    private string folder = "";
-
-    [BeforeTest]
-    public void MakeAFolder() => folder = Directory.CreateTempSubdirectory("note-store-").FullName;
-
-    [AfterTest]
-    public void DeleteTheFolder() => Directory.Delete(folder, true);
-
     [TestCase]
     public void Save_WritesTheCurrentClientsHeaderThenZlib()
     {
-        var file = NoteStore.Save(Sample());
+        var file = OldNoteFile.Write(Sample());
 
         AssertThat(file[..4]).IsEqual("TLGA"u8.ToArray());
         AssertThat(BinaryPrimitives.ReadUInt32LittleEndian(file.AsSpan(4))).IsEqual(3u);
@@ -37,7 +29,7 @@ public sealed class NoteStoreTests
     [TestCase]
     public void ASavedSet_LoadsBackAsItWas()
     {
-        var loaded = NoteStore.Load(NoteStore.Save(Sample()))!;
+        var loaded = NoteStore.Load(OldNoteFile.Write(Sample()))!;
 
         AssertThat(loaded.Changed).IsFalse();
         AssertThat(loaded.ShowOnMinimap).IsTrue();
@@ -60,7 +52,7 @@ public sealed class NoteStoreTests
     [TestCase]
     public void ShowInWorld_SurvivesSaveAndLoad()
     {
-        var loaded = NoteStore.Load(NoteStore.Save(new NoteSet { ShowInWorld = true }))!;
+        var loaded = NoteStore.Load(OldNoteFile.Write(new NoteSet { ShowInWorld = true }))!;
 
         AssertThat(loaded.ShowInWorld).IsTrue();
         AssertThat(loaded.ShowOnMinimap).IsFalse();
@@ -69,7 +61,7 @@ public sealed class NoteStoreTests
     [TestCase]
     public void BothFlags_SurviveSaveAndLoad()
     {
-        var loaded = NoteStore.Load(NoteStore.Save(new NoteSet { ShowOnMinimap = true, ShowInWorld = true }))!;
+        var loaded = NoteStore.Load(OldNoteFile.Write(new NoteSet { ShowOnMinimap = true, ShowInWorld = true }))!;
 
         AssertThat(loaded.ShowOnMinimap).IsTrue();
         AssertThat(loaded.ShowInWorld).IsTrue();
@@ -78,7 +70,7 @@ public sealed class NoteStoreTests
     [TestCase]
     public void OldFlagsByte_LeavesPathsInWorldOff()
     {
-        var file = NoteStore.Save(new NoteSet { ShowOnMinimap = true });
+        var file = OldNoteFile.Write(new NoteSet { ShowOnMinimap = true });
         AssertThat(Inflate(file[HeaderSize..])[0]).IsEqual(1);
 
         var loaded = NoteStore.Load(file)!;
@@ -97,7 +89,7 @@ public sealed class NoteStoreTests
         var neiseerGivers = saved.AddCategory("Quest Givers", 6, neiseer);
         saved.AddPoint(neiseerGivers, NoteKind.Pin, 55, 66, "Elder");
 
-        var loaded = NoteStore.Load(NoteStore.Save(saved))!;
+        var loaded = NoteStore.Load(OldNoteFile.Write(saved))!;
 
         AssertThat(loaded.Tree().Select(category => category.Name))
             .ContainsExactly("Aston", "Quest Givers", "Neiseer", "Quest Givers");
@@ -121,7 +113,7 @@ public sealed class NoteStoreTests
         NoteCodec.EncodeTree(Sample(), 0, payload);
         payload.Add(0);
 
-        AssertThat(NoteStore.Load(StoreFile(3, payload.ToArray()))).IsNull();
+        AssertThat(NoteStore.Load(OldNoteFile.Wrap(3, payload.ToArray()))).IsNull();
     }
 
     [TestCase]
@@ -158,88 +150,6 @@ public sealed class NoteStoreTests
         AssertThat(lower).IsNotEqual(0);
     }
 
-    [TestCase]
-    public void SaveTo_WritesTheFileAndMarksTheSetSaved()
-    {
-        var path = Path.Combine(folder, "TLGAnnotations_test_1.dat");
-        var set = Sample();
-
-        AssertThat(NoteStore.SaveTo(path, set)).IsTrue();
-
-        AssertThat(set.Changed).IsFalse();
-        AssertThat(File.Exists(path + ".tmp")).IsFalse();
-        AssertThat(NoteStore.Load(File.ReadAllBytes(path))!.Tree().Select(c => c.Name))
-            .ContainsExactly("Keys", "Route");
-    }
-
-    [TestCase]
-    public void Open_LoadsTheOwnFile()
-    {
-        var own = Path.Combine(folder, "own.dat");
-        NoteStore.SaveTo(own, Sample());
-
-        var (set, setAside) = NoteStore.Open(own, Path.Combine(folder, "sdl.dat"));
-
-        AssertThat(set.Tree().Select(category => category.Name)).ContainsExactly("Keys", "Route");
-        AssertThat(setAside).IsFalse();
-        AssertThat(set.Changed).IsFalse();
-    }
-
-    [TestCase]
-    public void Open_ImportsTheCurrentClientsFileWhenThereIsNoOwnFile()
-    {
-        var sdlClient = Path.Combine(folder, "sdl.dat");
-        NoteStore.SaveTo(sdlClient, Sample());
-
-        var (set, _) = NoteStore.Open(Path.Combine(folder, "own.dat"), sdlClient);
-
-        AssertThat(set.Tree().Select(category => category.Name)).ContainsExactly("Keys", "Route");
-    }
-
-    [TestCase]
-    public void Open_StartsWithMyNotesWhenThereIsNothingToLoad()
-    {
-        var (set, setAside) = NoteStore.Open(Path.Combine(folder, "own.dat"), Path.Combine(folder, "sdl.dat"));
-
-        AssertThat(set.Categories).HasSize(1);
-        var category = set.Categories[0];
-        AssertThat(category.Name).IsEqual("My notes");
-        AssertThat(category.ColourIndex).IsEqual(1);
-        AssertThat(set.Changed).IsFalse();
-        AssertThat(setAside).IsFalse();
-    }
-
-    [TestCase]
-    public void Open_SetsADamagedOwnFileAsideReplacingAnOlderOne()
-    {
-        var own = Path.Combine(folder, "own.dat");
-        File.WriteAllText(own + ".bad", "older");
-        File.WriteAllText(own, "garbage");
-
-        var (set, setAside) = NoteStore.Open(own, Path.Combine(folder, "sdl.dat"));
-
-        AssertThat(setAside).IsTrue();
-        AssertThat(File.Exists(own)).IsFalse();
-        AssertThat(File.ReadAllText(own + ".bad")).IsEqual("garbage");
-        AssertThat(set.Categories).HasSize(1);
-        AssertThat(set.Categories[0].Name).IsEqual("My notes");
-    }
-
-    [TestCase]
-    public void Open_NeverMovesTheCurrentClientsFile()
-    {
-        var sdlClient = Path.Combine(folder, "sdl.dat");
-        File.WriteAllText(sdlClient, "garbage");
-
-        var (set, setAside) = NoteStore.Open(Path.Combine(folder, "own.dat"), sdlClient);
-
-        AssertThat(setAside).IsFalse();
-        AssertThat(File.ReadAllText(sdlClient)).IsEqual("garbage");
-        AssertThat(File.Exists(sdlClient + ".bad")).IsFalse();
-        AssertThat(set.Categories).HasSize(1);
-        AssertThat(set.Categories[0].Name).IsEqual("My notes");
-    }
-
     private static NoteSet Sample()
     {
         var set = new NoteSet { ShowOnMinimap = true };
@@ -271,24 +181,7 @@ public sealed class NoteStoreTests
             NoteCodec.EncodeCategory(category, payload);
         }
 
-        return StoreFile(format, payload.ToArray());
-    }
-
-    private static byte[] StoreFile(uint format, byte[] payload)
-    {
-        using var compressed = new MemoryStream();
-        using (var zlib = new ZLibStream(compressed, CompressionLevel.SmallestSize, true))
-        {
-            zlib.Write(payload);
-        }
-
-        var file = new byte[HeaderSize + compressed.Length];
-        "TLGA"u8.CopyTo(file);
-        BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(4), format);
-        BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(8), (uint)payload.Length);
-        BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(12), (uint)compressed.Length);
-        compressed.ToArray().CopyTo(file, HeaderSize);
-        return file;
+        return OldNoteFile.Wrap(format, payload.ToArray());
     }
 
     private static byte[] Inflate(byte[] compressed)

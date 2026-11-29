@@ -1,3 +1,4 @@
+using System.Text.Json;
 using GdUnit4;
 using TheLastGate.Hotkeys;
 using TheLastGate.Macros;
@@ -9,13 +10,10 @@ namespace TheLastGate.GodotTests.Macros;
 [TestSuite]
 public class MacroLinesTests
 {
-    private const string Main = "Worldofslaying";
-    private const string Alt = "Altchar";
-
     [TestCase]
-    public void For_AnUnknownCharacter_IsTenEmptyLines()
+    public void Empty_IsTenEmptyLines()
     {
-        var lines = new MacroLines().For(Main);
+        var lines = MacroLines.Empty().Lines;
 
         AssertThat(lines.Count).IsEqual(Bindings.MacroCount);
         AssertThat(lines.All(line => line == "")).IsTrue();
@@ -24,99 +22,104 @@ public class MacroLinesTests
     [TestCase]
     public void Set_CutsTheLineToTheChatLimit()
     {
-        var lines = new MacroLines();
+        var macros = MacroLines.Empty();
 
-        lines.Set(Main, 0, new string('a', ChatPackets.MaxLength + 10));
+        macros.Set(0, new string('a', ChatPackets.MaxLength + 10));
 
-        AssertThat(lines.For(Main)[0].Length).IsEqual(ChatPackets.MaxLength);
+        AssertThat(macros.Lines[0].Length).IsEqual(ChatPackets.MaxLength);
     }
 
     [TestCase]
     public void Set_MarksChanged_AndClearChangedClearsIt()
     {
-        var lines = new MacroLines();
+        var macros = MacroLines.Empty();
 
-        lines.Set(Main, 1, "High");
-        AssertThat(lines.Changed).IsTrue();
+        macros.Set(1, "High");
+        AssertThat(macros.Changed).IsTrue();
 
-        lines.ClearChanged();
-        AssertThat(lines.Changed).IsFalse();
-        AssertThat(lines.For(Main)[1]).IsEqual("High");
+        macros.ClearChanged();
+        AssertThat(macros.Changed).IsFalse();
+        AssertThat(macros.Lines[1]).IsEqual("High");
     }
 
     [TestCase]
     public void Set_TheSameText_LeavesChangedAlone()
     {
-        var lines = new MacroLines();
-        lines.Set(Main, 1, "High");
-        lines.ClearChanged();
+        var macros = MacroLines.Empty();
+        macros.Set(1, "High");
+        macros.ClearChanged();
 
-        lines.Set(Main, 1, "High");
+        macros.Set(1, "High");
 
-        AssertThat(lines.Changed).IsFalse();
+        AssertThat(macros.Changed).IsFalse();
     }
 
     [TestCase]
-    public void Saved_LeavesOutCharactersWithOnlyEmptyLines()
+    public void Clear_EmptiesEveryLine_AndMarksChanged()
     {
-        var lines = new MacroLines();
-        lines.Set(Main, 0, "Play highroller");
-        lines.Set(Alt, 0, "Low");
-        lines.Set(Alt, 0, "");
+        var macros = MacroLines.Empty();
+        macros.Set(0, "Play highroller");
+        macros.Set(3, "Payout");
+        macros.ClearChanged();
 
-        AssertThat(lines.Saved.Keys).ContainsExactly(Main);
+        macros.Clear();
+
+        AssertThat(macros.Lines.All(line => line == "")).IsTrue();
+        AssertThat(macros.Changed).IsTrue();
     }
 
     [TestCase]
-    public void Clear_EmptiesOnlyThatCharacter()
+    public void LineFor_AMacroKey_IsItsLine()
     {
-        var lines = new MacroLines();
-        lines.Set(Main, 0, "Play highroller");
-        lines.Set(Alt, 3, "Payout");
-        lines.ClearChanged();
+        var macros = MacroLines.Empty();
+        macros.Set(0, "Play highroller");
 
-        lines.Clear(Main);
-
-        AssertThat(lines.For(Main).All(line => line == "")).IsTrue();
-        AssertThat(lines.For(Alt)[3]).IsEqual("Payout");
-        AssertThat(lines.Changed).IsTrue();
+        AssertThat(macros.LineFor("macro_1")).IsEqual("Play highroller");
     }
 
     [TestCase]
-    public void Over_ASavedCopy_KeepsTheOtherCharactersSavedLines()
+    public void LineFor_AnEmptyMacro_IsNull() => AssertThat(MacroLines.Empty().LineFor("macro_2")).IsNull();
+
+    [TestCase]
+    public void LineFor_AnotherBinding_IsNull()
     {
-        var saved = new MacroLines();
-        saved.Set(Main, 0, "Old");
-        saved.Set(Alt, 0, "Low");
-        var ours = new MacroLines();
-        ours.Set(Main, 0, "Play highroller");
+        var macros = MacroLines.Empty();
+        macros.Set(0, "Play highroller");
 
-        var merged = ours.Over(saved);
-
-        AssertThat(merged.For(Main)[0]).IsEqual("Play highroller");
-        AssertThat(merged.For(Alt)[0]).IsEqual("Low");
+        AssertThat(macros.LineFor("who_hotkey")).IsNull();
     }
 
     [TestCase]
-    public void Over_ASavedCopy_ClearsACharacterClearedHere()
+    public void ToJsonThenFromJson_KeepsEveryLine()
     {
-        var saved = new MacroLines();
-        saved.Set(Main, 0, "Old");
-        var ours = MacroStore.Load(MacroStore.Save(saved))!;
-        ours.Clear(Main);
+        var macros = MacroLines.Empty();
+        macros.Set(0, "Play highroller");
+        macros.Set(4, "Zoë \"the\" Bold");
+        macros.Set(9, "/who");
 
-        AssertThat(ours.Over(saved).For(Main)[0]).IsEqual("");
+        var loaded = MacroLines.FromJson(macros.ToJson());
+
+        AssertThat(loaded.Lines).ContainsExactly(macros.Lines);
+        AssertThat(loaded.Changed).IsFalse();
     }
 
     [TestCase]
-    public void Over_AfterClearChanged_ChangesNothing()
+    public void FromJson_RepairsShortLongAndNullLists()
     {
-        var saved = new MacroLines();
-        saved.Set(Alt, 0, "Low");
-        var ours = new MacroLines();
-        ours.Set(Alt, 0, "Stale");
-        ours.ClearChanged();
+        var longLine = new string('x', ChatPackets.MaxLength + 5);
+        var twelve = string.Join(",", Enumerable.Range(1, 12).Select(number => $"\"{number}\""));
 
-        AssertThat(ours.Over(saved).For(Alt)[0]).IsEqual("Low");
+        AssertThat(Load("""["a"]""").Lines).ContainsExactly("a", "", "", "", "", "", "", "", "", "");
+        AssertThat(Load($"[{twelve}]").Lines).ContainsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
+        AssertThat(Load("""[null,"b",3]""").Lines).ContainsExactly("", "b", "", "", "", "", "", "", "", "");
+        AssertThat(Load($"[\"{longLine}\"]").Lines[0].Length).IsEqual(ChatPackets.MaxLength);
+        AssertThat(Load("null").Lines.Count).IsEqual(Bindings.MacroCount);
+        AssertThat(Load("""{"a":1}""").Lines.Count).IsEqual(Bindings.MacroCount);
+    }
+
+    private static MacroLines Load(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        return MacroLines.FromJson(document.RootElement);
     }
 }

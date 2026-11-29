@@ -14,8 +14,10 @@ using TheLastGate.Hud.Depot;
 using TheLastGate.Macros;
 using TheLastGate.Map;
 using TheLastGate.Net;
+using TheLastGate.Notes;
 using TheLastGate.Planner;
 using TheLastGate.Profiling;
+using TheLastGate.Saves;
 using TheLastGate.State;
 using TheLastGate.Windows;
 using TheLastGate.World;
@@ -40,15 +42,14 @@ public partial class GameScreen : Control
     private readonly Stopwatch sessionClock = Stopwatch.StartNew();
     private string[] characterFiles = [];
     private ServerConnection connection = null!;
-    private DepotLayoutKeeper? depotKeeper;
+    private ServerFile<DepotLayouts>? depotKeeper;
     private DepotDirectory? depots;
     private ExploredMapKeeper? exploredMap;
     private FontSets? fontSets;
     private HudView hudView = null!;
     private ConnectionState lastConnectionState;
     private LoginHandoff login = null!;
-    private MacroKeeper? macroKeeper;
-    private MapNotesKeeper? mapNotes;
+    private ServerFile<NoteSet>? mapNotes;
     private bool newCharacterSaved;
     private PacketCounter? packetCounter;
     private TickPlayback playback = null!;
@@ -170,7 +171,7 @@ public partial class GameScreen : Control
         gameState.SpectatingStarted += () => keeper.Recorder.Paused = true;
         gameState.SpectatingStopped += () => keeper.Recorder.Paused = false;
         exploredMap = keeper;
-        mapNotes = new MapNotesKeeper(login.Server);
+        mapNotes = new ServerFile<NoteSet>(login.Server);
     }
 
     // The current client saves its maps when the connection fails, in case the game is closed straight after.
@@ -291,7 +292,7 @@ public partial class GameScreen : Control
         hudView.Sprites = sprites;
         hudView.Settings = characterSettings;
         hudView.ClientSettings = clientSettings;
-        hudView.PlannerChoices = new PlannerChoicesKeeper(() => login.Record.Key.UserNumber);
+        hudView.PlannerChoices = new CharacterFile<PlannerChoices>(login.Server, LoggedInCharacter);
         hudView.FontChoices =
         [
             new FontOption(FontChoice.ClassicId, ClassicFontName),
@@ -304,12 +305,11 @@ public partial class GameScreen : Control
         hudView.ReadDebugFacts = ReadDebugFacts;
         hudView.ExploredMap = exploredMap?.Recorder.Map;
         hudView.NotesSetAsideFile = mapNotes is { WasSetAside: true } ? mapNotes.FileName : null;
-        hudView.MapNotes = mapNotes?.Notes;
-        worldView.MapNotes = mapNotes?.Notes;
+        hudView.MapNotes = mapNotes?.Data;
+        worldView.MapNotes = mapNotes?.Data;
         hudView.SaveMapNotes = mapNotes == null ? null : mapNotes.Save;
-        depotKeeper = new DepotLayoutKeeper(login.Server);
-        macroKeeper = new MacroKeeper(login.Server);
-        hudView.Macros = new CharacterMacros(macroKeeper.Lines, () => login.Record.Key.Name, macroKeeper.Save);
+        depotKeeper = new ServerFile<DepotLayouts>(login.Server);
+        hudView.Macros = new CharacterFile<MacroLines>(login.Server, LoggedInCharacter);
         characterFiles = clientSettings.CharacterHistory.Entries.Select(entry => entry.FilePath).ToArray();
         ShowDepots(login.Record.Key);
         hudView.Show(gameState, gameSession, fonts, Counted("Player", SendAction));
@@ -456,6 +456,8 @@ public partial class GameScreen : Control
         login.Record.Store(settings);
         CharacterStore.Save(login.Record);
     }
+
+    private CharacterId LoggedInCharacter() => new(login.Record.Key.UserNumber, login.Record.Key.Name);
 
     private void SaveCharacterName()
     {

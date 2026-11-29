@@ -8,6 +8,7 @@ using TheLastGate.Hud;
 using TheLastGate.Hud.Depot;
 using TheLastGate.Net;
 using TheLastGate.Procedural;
+using TheLastGate.Saves;
 using TheLastGate.State;
 using TheLastGate.Windows;
 using TheLastGate.World;
@@ -54,7 +55,7 @@ public class DepotPanelInHudTests
         Tree.Root.AddChild(hud);
         hud.ClientSettings = settings;
         hud.Depots = new DepotDirectory(
-            new DepotLayoutKeeper(TestServer),
+            new ServerFile<DepotLayouts>(TestServer),
             Season.Current,
             [new DepotCharacter(MainNumber, "Main"), new DepotCharacter(AltNumber, "Altchar")]);
         hud.Show(state, new GameSession(state), new ClassicFonts(), sent.Add);

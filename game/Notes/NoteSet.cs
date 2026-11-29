@@ -1,18 +1,52 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Godot;
+using TheLastGate.Net;
+using TheLastGate.Saves;
 
 namespace TheLastGate.Notes;
 
 // The player's map notes: categories nested up to eight deep, kept in the order the tree shows them among siblings.
 // Categories and notes share one id counter, starting at 1; 0 means none.
-public sealed class NoteSet
+public sealed class NoteSet : IServerData<NoteSet>, IImportedData<NoteSet>
 {
+    private const string OldFilePrefix = "TLGAnnotations_";
+    private const string FirstCategoryName = "My notes";
+    private const int FirstCategoryColour = 1;
+
     private readonly List<NoteCategory> categories = [];
     private bool changed;
     private int nextId = 1;
 
     public IReadOnlyList<NoteCategory> Categories => categories;
+
+    // Counts changes, so whatever shows the notes knows when to look again; saving clears Changed but not this.
+    public int Revision { get; private set; }
+
+    public bool ShowOnMinimap { get; set; }
+
+    public bool ShowInWorld { get; set; }
+
+    public static IReadOnlyList<string> ImportPaths(ServerAddress server) =>
+    [
+        ProjectSettings.GlobalizePath("user://" + ServerFiles.Name(OldFilePrefix, server.Host, server.Port)),
+        ServerFiles.SdlClientPath(OldFilePrefix, server.Host, server.Port),
+    ];
+
+    public static NoteSet? Import(ReadOnlySpan<byte> bytes) =>
+        NoteStore.Load(bytes) is { } set ? WithAFirstCategory(set) : null;
+
+    public static string FilePrefix => "TLGNotes_";
+
+    public static NoteSet Empty() => WithAFirstCategory(new NoteSet());
+
+    public static NoteSet? FromBytes(ReadOnlySpan<byte> bytes) =>
+        NoteJson.Load(bytes) is { } set ? WithAFirstCategory(set) : null;
+
+    public void ClearChanged() => Changed = false;
+
+    public byte[] ToBytes() => NoteJson.Save(this);
 
     public bool Changed
     {
@@ -27,12 +61,17 @@ public sealed class NoteSet
         }
     }
 
-    // Counts changes, so whatever shows the notes knows when to look again; saving clears Changed but not this.
-    public int Revision { get; private set; }
+    // An empty set starts with the current client's first category, not counted as a change.
+    private static NoteSet WithAFirstCategory(NoteSet set)
+    {
+        if (set.Categories.Count == 0)
+        {
+            set.AddCategory(FirstCategoryName, FirstCategoryColour);
+            set.Changed = false;
+        }
 
-    public bool ShowOnMinimap { get; set; }
-
-    public bool ShowInWorld { get; set; }
+        return set;
+    }
 
     public int AddCategory(string name, int colourIndex, int parentId = 0)
     {

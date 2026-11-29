@@ -2,19 +2,20 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using TheLastGate.Characters;
+using TheLastGate.Saves;
 
 namespace TheLastGate.Hud.Depot;
 
 public sealed class DepotDirectory
 {
     private readonly IReadOnlyList<DepotCharacter> characters;
-    private readonly DepotLayoutKeeper keeper;
+    private readonly ServerFile<DepotLayouts> file;
 
-    public DepotDirectory(DepotLayoutKeeper keeper, Season season, IReadOnlyList<DepotCharacter> characters)
+    public DepotDirectory(ServerFile<DepotLayouts> file, Season season, IReadOnlyList<DepotCharacter> characters)
     {
-        this.keeper = keeper;
+        this.file = file;
         this.characters = characters;
-        Layout = keeper.Layouts.For(season);
+        Layout = file.Data.For(season);
         Layout.Sync(characters);
     }
 
@@ -26,5 +27,5 @@ public sealed class DepotDirectory
             .FirstOrDefault()
         ?? characterNumber.ToString(CultureInfo.InvariantCulture);
 
-    public void Save() => keeper.Save();
+    public void Save() => file.Save();
 }

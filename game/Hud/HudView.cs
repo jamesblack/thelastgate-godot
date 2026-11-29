@@ -26,6 +26,7 @@ using TheLastGate.Net;
 using TheLastGate.Notes;
 using TheLastGate.Planner;
 using TheLastGate.Profiling;
+using TheLastGate.Saves;
 using TheLastGate.State;
 using TheLastGate.Stats;
 using TheLastGate.Windows;
@@ -121,9 +122,9 @@ public partial class HudView : Control
         }
     }
 
-    public PlannerChoicesKeeper? PlannerChoices { get; set; }
+    public CharacterFile<PlannerChoices>? PlannerChoices { get; set; }
 
-    public CharacterMacros? Macros { get; set; }
+    public CharacterFile<MacroLines>? Macros { get; set; }
 
     public IReadOnlyList<FontOption> FontChoices { get; set; } = [];
 
@@ -426,7 +427,8 @@ public partial class HudView : Control
                 ClientSettings?.Reset(window.Tab);
                 if (window.Tab == OptionsTab.Macros)
                 {
-                    Macros?.Clear();
+                    Macros?.Data.Clear();
+                    Macros?.Save();
                 }
             }
 
@@ -437,7 +439,8 @@ public partial class HudView : Control
         optionsWindow.FontChosen += id => ChangeClientSettings(settings => settings.FontId = id);
         optionsWindow.MacroTextChanged += (slot, text) =>
         {
-            Macros?.Set(slot, text);
+            Macros?.Data.Set(slot, text);
+            Macros?.Save();
             ShowOptions();
         };
         optionsWindow.BackgroundOpacityChanged += (window, opacity) =>
@@ -812,7 +815,7 @@ public partial class HudView : Control
 
         if (Bindings.MacroSlot(id) != null)
         {
-            if (Macros?.LineFor(id) is { } macro)
+            if (Macros?.Data.LineFor(id) is { } macro)
             {
                 Say(macro);
             }
@@ -1452,7 +1455,7 @@ public partial class HudView : Control
         if (gameSession != null)
         {
             var optionsWindow = GetNode<OptionsWindowView>("%OptionsWindow");
-            optionsWindow.ShowOptions(gameSession.OptionsWindow, ClientSettings, Settings, Macros?.Lines ?? []);
+            optionsWindow.ShowOptions(gameSession.OptionsWindow, ClientSettings, Settings, Macros?.Data.Lines ?? []);
             if (ClientSettings != null && FontChoices.Count > 0)
             {
                 optionsWindow.ShowFontChoices(FontChoices, ClientSettings.FontId);
@@ -2009,7 +2012,7 @@ public partial class HudView : Control
 
         plannerAdvanced?.ShowWindow(
             gameSession.PlannerWindow.AdvancedOpen,
-            PlannerChoices.Choices,
+            PlannerChoices.Data,
             AdvancedSheet.For(sheet));
 
         var panel = FocusPanel.For(sheet, gameSession.PlannerWindow.Focus, focusCache);
@@ -2028,7 +2031,7 @@ public partial class HudView : Control
             return;
         }
 
-        change(PlannerChoices.Choices);
+        change(PlannerChoices.Data);
         PlannerChoices.Save();
         ShowPlanner();
     }
@@ -2045,7 +2048,7 @@ public partial class HudView : Control
             state.Player,
             state.Terminology,
             statPlan,
-            PlannerChoices.Choices,
+            PlannerChoices.Data,
             state.BuffWatch,
             hardMode);
         var sheet = Planner.PlannerSheet.For(game);

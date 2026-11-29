@@ -1,13 +1,16 @@
 using System;
 using System.Buffers.Binary;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using TheLastGate.Net;
+using TheLastGate.Saves;
 
 namespace TheLastGate.Map;
 
 // Every tile the player has seen, by its average colour. Tiles are stored a column at a time: tile (x, y) is at
 // x * height + y.
-public sealed class ExploredMap
+public sealed class ExploredMap : IServerData<ExploredMap>, IImportedData<ExploredMap>
 {
     public const int Size = 2048;
     public const int BlockSize = 256;
@@ -17,7 +20,6 @@ public sealed class ExploredMap
     private const int HeaderSize = 20;
     private const uint Rgb555Format = 1;
     private const uint FullColourFormat = 2;
-    private const string TemporarySuffix = ".tmp";
 
     private readonly int[] blockChanges;
     private readonly int blocksDown;
@@ -37,14 +39,30 @@ public sealed class ExploredMap
 
     public int Height { get; }
 
-    public bool Changed { get; private set; }
-
     public int Revision { get; private set; }
 
     private static ReadOnlySpan<byte> Magic => "TLGM"u8;
 
-    // A blank map is written rather than the file deleted, so the current client's map isn't imported over it again.
-    public static bool ClearSaved(string path) => new ExploredMap().SaveTo(path);
+    public static IReadOnlyList<string> ImportPaths(ServerAddress server) =>
+        [ServerFiles.SdlClientPath(FilePrefix, server.Host, server.Port)];
+
+    public static ExploredMap? Import(ReadOnlySpan<byte> bytes) => FromBytes(bytes);
+
+    public bool Changed { get; private set; }
+
+    public static string FilePrefix => "TLGMap_";
+
+    public static ExploredMap Empty() => new();
+
+    public static ExploredMap? FromBytes(ReadOnlySpan<byte> bytes)
+    {
+        var map = new ExploredMap();
+        return map.Load(bytes) ? map : null;
+    }
+
+    public byte[] ToBytes() => Save();
+
+    public void ClearChanged() => Changed = false;
 
     public int BlockRevision(int blockX, int blockY) => loads + blockChanges[blockX * blocksDown + blockY];
 
@@ -75,8 +93,6 @@ public sealed class ExploredMap
             }
         }
     }
-
-    public void MarkSaved() => Changed = false;
 
     // Anything that can't be read leaves a blank map, as the current client does.
     public bool Load(ReadOnlySpan<byte> file)
@@ -115,36 +131,6 @@ public sealed class ExploredMap
         BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(16), (uint)compressed.Length);
         compressed.GetBuffer().AsSpan(0, (int)compressed.Length).CopyTo(file.AsSpan(HeaderSize));
         return file;
-    }
-
-    public bool LoadFrom(string path)
-    {
-        try
-        {
-            return Load(File.Exists(path) ? File.ReadAllBytes(path) : []);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            return Load([]);
-        }
-    }
-
-    // Written beside the old file and swapped in, so a crash mid-save never leaves half a map.
-    public bool SaveTo(string path)
-    {
-        var temporaryPath = path + TemporarySuffix;
-        try
-        {
-            File.WriteAllBytes(temporaryPath, Save());
-            File.Move(temporaryPath, path, true);
-            MarkSaved();
-            return true;
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            File.Delete(temporaryPath);
-            return false;
-        }
     }
 
     private bool IsOnMap(int tileX, int tileY) => tileX >= 0 && tileY >= 0 && tileX < Width && tileY < Height;

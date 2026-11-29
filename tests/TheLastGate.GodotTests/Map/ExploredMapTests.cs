@@ -41,7 +41,7 @@ public sealed class ExploredMapTests
         AssertThat(map.ColourAt(3, 4)).IsEqual(0x1234u);
         AssertThat(map.Changed).IsTrue();
 
-        map.MarkSaved();
+        map.ClearChanged();
         map.SetTile(3, 4, 0x1234);
         AssertThat(map.Changed).IsFalse();
 
@@ -106,7 +106,7 @@ public sealed class ExploredMapTests
         map.SetTile(1, 1, 0x0101);
         map.SetTile(2, 2, 0x0202);
         map.SetTile(5, 5, 0x0505);
-        map.MarkSaved();
+        map.ClearChanged();
 
         map.ClearBox(1, 1, 2, 2);
 
@@ -254,80 +254,6 @@ public sealed class ExploredMapTests
         AssertThat(map.Load(MapFile(1, Width, Height, packed))).IsTrue();
         AssertThat(map.ColourAt(Width - 1, Height - 1)).IsEqual(0xFF0000u);
         AssertThat(map.ColourAt(0, 0)).IsEqual(0x840008u);
-    }
-
-    [TestCase]
-    public void SaveTo_WritesTheFileAndMarksTheMapSaved()
-    {
-        var path = Path.Combine(folder, "TLGMap_test_1.dat");
-        var map = new ExploredMap(Width, Height);
-        map.SetTile(2, 2, 0x0202);
-
-        AssertThat(map.SaveTo(path)).IsTrue();
-
-        AssertThat(map.Changed).IsFalse();
-        AssertThat(File.Exists(path + ".tmp")).IsFalse();
-        var loaded = new ExploredMap(Width, Height);
-        AssertThat(loaded.LoadFrom(path)).IsTrue();
-        AssertThat(loaded.ColourAt(2, 2)).IsEqual(0x0202u);
-    }
-
-    [TestCase]
-    public void SaveTo_ReplacesAnEarlierSave()
-    {
-        var path = Path.Combine(folder, "TLGMap_test_1.dat");
-        var map = new ExploredMap(Width, Height);
-        map.SetTile(2, 2, 0x0202);
-        map.SaveTo(path);
-
-        map.SetTile(2, 2, 0x0303);
-        AssertThat(map.SaveTo(path)).IsTrue();
-
-        var loaded = new ExploredMap(Width, Height);
-        loaded.LoadFrom(path);
-        AssertThat(loaded.ColourAt(2, 2)).IsEqual(0x0303u);
-    }
-
-    [TestCase]
-    public void LoadFrom_AMissingFile_GivesABlankMap()
-    {
-        var map = new ExploredMap(Width, Height);
-        map.SetTile(1, 1, 0x0101);
-
-        AssertThat(map.LoadFrom(Path.Combine(folder, "missing.dat"))).IsFalse();
-
-        AssertThat(map.ColourAt(1, 1)).IsEqual(0u);
-    }
-
-    [TestCase]
-    public void ClearSaved_LeavesABlankMapInPlaceOfTheOldOne()
-    {
-        var path = Path.Combine(folder, "TLGMap_test_1.dat");
-        var explored = new ExploredMap();
-        explored.SetTile(1, 1, 0x123456);
-        explored.SaveTo(path);
-        File.WriteAllText(path + ".tmp", "half written");
-
-        AssertThat(ExploredMap.ClearSaved(path)).IsTrue();
-
-        var reloaded = new ExploredMap();
-        AssertThat(reloaded.LoadFrom(path)).IsTrue();
-        AssertThat(reloaded.ColourAt(1, 1)).IsEqual(0u);
-        AssertThat(File.Exists(path + ".tmp")).IsFalse();
-    }
-
-    [TestCase]
-    public void ClearSaved_KeepsTheCurrentClientsMapFromBeingImportedAgain()
-    {
-        var ownPath = Path.Combine(folder, "own", "TLGMap_test_1.dat");
-        var sdlPath = Path.Combine(folder, "sdl", "TLGMap_test_1.dat");
-        Directory.CreateDirectory(Path.GetDirectoryName(ownPath)!);
-        Directory.CreateDirectory(Path.GetDirectoryName(sdlPath)!);
-        new ExploredMap().SaveTo(sdlPath);
-
-        ExploredMap.ClearSaved(ownPath);
-
-        AssertThat(ServerFiles.PathToLoad(ownPath, sdlPath)).IsEqual(ownPath);
     }
 
     private static byte[] MapFile(uint format, int width, int height, byte[] tiles)

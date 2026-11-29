@@ -1,3 +1,4 @@
+using System.Text;
 using GdUnit4;
 using TheLastGate.Characters;
 using TheLastGate.Hud.Depot;
@@ -58,6 +59,33 @@ public class DepotLayoutStoreTests
     [TestCase]
     public void Load_NewerVersion_IsNull() =>
         AssertThat(DepotLayoutStore.Load("""{"version":2,"seasons":{}}""")).IsNull();
+
+    [TestCase]
+    public void AnExistingLayoutFile_StillLoads()
+    {
+        const string savedByTheKeeper = """
+            {"version":1,"seasons":{"Legacy":{"nextId":3,
+            "categories":[{"id":1,"parentId":0,"characterNumber":1,"name":"Main"},
+              {"id":2,"parentId":1,"characterNumber":0,"name":"Armour"}],
+            "pages":[{"characterNumber":1,"page":2,"parentId":2,"name":"Plate"}]},"Current":null}}
+            """;
+
+        var layout = DepotLayouts.FromBytes(Encoding.UTF8.GetBytes(savedByTheKeeper))!.For(Season.Legacy);
+
+        AssertThat(layout.Categories.Select(category => category.Name)).ContainsExactly("Main", "Armour");
+        AssertThat(layout.PageName(DepotLayout.PageId(1, 2))).IsEqual("Plate");
+    }
+
+    [TestCase]
+    public void ToBytesThenFromBytes_KeepsTheLayout()
+    {
+        var layouts = DepotLayouts.Empty();
+        layouts.For(Season.Legacy).Sync([Main]);
+
+        var loaded = DepotLayouts.FromBytes(layouts.ToBytes());
+
+        AssertThat(loaded!.For(Season.Legacy).Categories.Single().Name).IsEqual("Main");
+    }
 
     [TestCase]
     public void Load_RepairsDanglingParentsAndDuplicates()

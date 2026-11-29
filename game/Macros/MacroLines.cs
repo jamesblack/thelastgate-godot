@@ -1,80 +1,66 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using TheLastGate.Hotkeys;
 using TheLastGate.Net;
+using TheLastGate.Saves;
 
 namespace TheLastGate.Macros;
 
-public sealed class MacroLines
+public sealed class MacroLines : ICharacterData<MacroLines>
 {
-    private readonly Dictionary<string, string[]> byCharacter = [];
-    private readonly HashSet<string> changedCharacters = [];
+    private readonly string[] lines = Enumerable.Repeat("", Bindings.MacroCount).ToArray();
 
-    public bool Changed => changedCharacters.Count > 0;
+    public IReadOnlyList<string> Lines => lines;
 
-    public IReadOnlyDictionary<string, IReadOnlyList<string>> Saved =>
-        byCharacter
-            .Where(character => character.Value.Any(line => line != ""))
-            .ToDictionary(character => character.Key, character => (IReadOnlyList<string>)character.Value.ToArray());
+    public static string FilePrefix => "TLGMacros_";
 
-    public IReadOnlyList<string> For(string characterName) =>
-        byCharacter.TryGetValue(characterName, out var lines) ? lines.ToArray() : EmptyLines();
+    public bool Changed { get; private set; }
 
-    public void Set(string characterName, int slot, string text)
+    public static MacroLines Empty() => new();
+
+    public static MacroLines FromJson(JsonElement saved)
     {
-        var line = text.Length > ChatPackets.MaxLength ? text[..ChatPackets.MaxLength] : text;
-        if (!byCharacter.TryGetValue(characterName, out var lines))
+        var macros = new MacroLines();
+        if (saved.ValueKind != JsonValueKind.Array)
         {
-            lines = EmptyLines();
-            byCharacter[characterName] = lines;
+            return macros;
         }
 
+        foreach (var (line, slot) in saved.EnumerateArray()
+            .Take(Bindings.MacroCount)
+            .Select((line, slot) => (line, slot)))
+        {
+            macros.Set(slot, line.ValueKind == JsonValueKind.String ? line.GetString()! : "");
+        }
+
+        macros.ClearChanged();
+        return macros;
+    }
+
+    public void ClearChanged() => Changed = false;
+
+    public JsonElement ToJson() => JsonSerializer.SerializeToElement(lines);
+
+    public void Set(int slot, string text)
+    {
+        var line = text.Length > ChatPackets.MaxLength ? text[..ChatPackets.MaxLength] : text;
         if (lines[slot] == line)
         {
             return;
         }
 
         lines[slot] = line;
-        changedCharacters.Add(characterName);
+        Changed = true;
     }
 
-    public void Clear(string characterName)
+    public void Clear()
     {
-        byCharacter.Remove(characterName);
-        changedCharacters.Add(characterName);
-    }
-
-    public void ClearChanged() => changedCharacters.Clear();
-
-    // Another client on the same server may have saved its own characters since this copy was read.
-    public MacroLines Over(MacroLines saved)
-    {
-        var merged = new MacroLines();
-        foreach (var (name, lines) in saved.byCharacter)
-        {
-            merged.byCharacter[name] = lines.ToArray();
-        }
-
-        foreach (var name in changedCharacters)
-        {
-            if (byCharacter.TryGetValue(name, out var lines))
-            {
-                merged.byCharacter[name] = lines.ToArray();
-            }
-            else
-            {
-                merged.byCharacter.Remove(name);
-            }
-        }
-
-        return merged;
-    }
-
-    private static string[] EmptyLines()
-    {
-        var lines = new string[Bindings.MacroCount];
         Array.Fill(lines, "");
-        return lines;
+        Changed = true;
     }
+
+    public string? LineFor(string bindingId) =>
+        Bindings.MacroSlot(bindingId) is { } slot && lines[slot] is { Length: > 0 } line ? line : null;
 }

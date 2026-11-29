@@ -1,3 +1,4 @@
+using System.Text.Json;
 using GdUnit4;
 using TheLastGate.Planner;
 using TheLastGate.Rules;
@@ -8,12 +9,17 @@ namespace TheLastGate.GodotTests.Planner;
 [TestSuite]
 public sealed class PlannerChoicesTests
 {
+    private readonly Dictionary<uint, PlannerChoices> saved = [];
     private TempFolder folder = null!;
 
-    private string FilePath => Path.Combine(folder.FolderPath, PlannerChoicesStore.FileName);
+    private string FilePath => Path.Combine(folder.FolderPath, "TLGPlanner.dat");
 
     [BeforeTest]
-    public void MakeAFolder() => folder = new TempFolder();
+    public void MakeAFolder()
+    {
+        folder = new TempFolder();
+        saved.Clear();
+    }
 
     [AfterTest]
     public void DeleteTheFolder() => folder.Dispose();
@@ -21,7 +27,7 @@ public sealed class PlannerChoicesTests
     [TestCase]
     public void AMissingFile_HasNoChoices()
     {
-        var loaded = PlannerChoicesStore.Load(FilePath, 1234);
+        var loaded = Load(1234);
 
         AssertThat(loaded.Weapon).IsNull();
         AssertThat(loaded.Offhand).IsNull();
@@ -30,9 +36,9 @@ public sealed class PlannerChoicesTests
     [TestCase]
     public void SavedChoices_LoadBack()
     {
-        AssertThat(PlannerChoicesStore.Save(FilePath, 1234, Choices(CombatWeapon.Axe, CombatOffhand.Shield))).IsTrue();
+        AssertThat(Save(1234, Choices(CombatWeapon.Axe, CombatOffhand.Shield))).IsTrue();
 
-        var loaded = PlannerChoicesStore.Load(FilePath, 1234);
+        var loaded = Load(1234);
 
         AssertThat(loaded.Weapon).IsEqual(CombatWeapon.Axe);
         AssertThat(loaded.Offhand).IsEqual(CombatOffhand.Shield);
@@ -41,18 +47,18 @@ public sealed class PlannerChoicesTests
     [TestCase]
     public void Characters_AreKeptApart()
     {
-        PlannerChoicesStore.Save(FilePath, 11, Choices(CombatWeapon.Dagger, CombatOffhand.DualWield));
-        PlannerChoicesStore.Save(FilePath, 22, Choices(CombatWeapon.Staff, CombatOffhand.None));
-        PlannerChoicesStore.Save(FilePath, 11, Choices(CombatWeapon.Sword, CombatOffhand.Shield));
+        Save(11, Choices(CombatWeapon.Dagger, CombatOffhand.DualWield));
+        Save(22, Choices(CombatWeapon.Staff, CombatOffhand.None));
+        Save(11, Choices(CombatWeapon.Sword, CombatOffhand.Shield));
 
-        var first = PlannerChoicesStore.Load(FilePath, 11);
-        var second = PlannerChoicesStore.Load(FilePath, 22);
+        var first = Load(11);
+        var second = Load(22);
 
         AssertThat(first.Weapon).IsEqual(CombatWeapon.Sword);
         AssertThat(first.Offhand).IsEqual(CombatOffhand.Shield);
         AssertThat(second.Weapon).IsEqual(CombatWeapon.Staff);
         AssertThat(second.Offhand).IsEqual(CombatOffhand.None);
-        AssertThat(PlannerChoicesStore.Load(FilePath, 33).Weapon).IsNull();
+        AssertThat(Load(33).Weapon).IsNull();
     }
 
     [TestCase]
@@ -60,30 +66,10 @@ public sealed class PlannerChoicesTests
     {
         WriteWords(1, 1, 1234, (uint)Enum.GetValues<CombatWeapon>().Length, unchecked((uint)-5));
 
-        var loaded = PlannerChoicesStore.Load(FilePath, 1234);
+        var loaded = Load(1234);
 
         AssertThat(loaded.Weapon).IsNull();
         AssertThat(loaded.Offhand).IsNull();
-    }
-
-    [TestCase]
-    public void ADamagedFile_IsReplaced()
-    {
-        File.WriteAllText(FilePath, "not a planner file");
-        AssertThat(PlannerChoicesStore.Load(FilePath, 1234).Weapon).IsNull();
-
-        AssertThat(PlannerChoicesStore.Save(FilePath, 1234, Choices(CombatWeapon.Spear, CombatOffhand.None))).IsTrue();
-
-        var loaded = PlannerChoicesStore.Load(FilePath, 1234);
-        AssertThat(loaded.Weapon).IsEqual(CombatWeapon.Spear);
-        AssertThat(loaded.Offhand).IsEqual(CombatOffhand.None);
-    }
-
-    [TestCase]
-    public void ACharacterNotCreatedYet_IsNotSaved()
-    {
-        AssertThat(PlannerChoicesStore.Save(FilePath, 0, Choices(CombatWeapon.Axe, CombatOffhand.None))).IsFalse();
-        AssertThat(PlannerChoicesStore.Load(FilePath, 0).Weapon).IsNull();
     }
 
     [TestCase]
@@ -93,8 +79,8 @@ public sealed class PlannerChoicesTests
         saved.SpellToggles = 0x5;
         saved.TarotCards = (1ul << 22) | (1ul << 43);
 
-        AssertThat(PlannerChoicesStore.Save(FilePath, 7, saved)).IsTrue();
-        var loaded = PlannerChoicesStore.Load(FilePath, 7);
+        AssertThat(Save(7, saved)).IsTrue();
+        var loaded = Load(7);
 
         AssertThat(loaded.Weapon).IsEqual(CombatWeapon.Sword);
         AssertThat(loaded.Offhand).IsEqual(CombatOffhand.Shield);
@@ -107,25 +93,12 @@ public sealed class PlannerChoicesTests
     {
         WriteFormatOneFile();
 
-        var loaded = PlannerChoicesStore.Load(FilePath, 7);
+        var loaded = Load(7);
 
         AssertThat(loaded.Weapon).IsEqual(CombatWeapon.Sword);
         AssertThat(loaded.Offhand).IsEqual(CombatOffhand.Shield);
         AssertThat(loaded.SpellToggles).IsEqual(0u);
         AssertThat(loaded.TarotCards).IsEqual(0ul);
-    }
-
-    [TestCase]
-    public void SavingOverAFormatOneFile_KeepsItsCharacters()
-    {
-        WriteFormatOneFile();
-
-        AssertThat(PlannerChoicesStore.Save(FilePath, 9, Choices(CombatWeapon.Axe, CombatOffhand.None))).IsTrue();
-
-        var loaded = PlannerChoicesStore.Load(FilePath, 7);
-        AssertThat(loaded.Weapon).IsEqual(CombatWeapon.Sword);
-        AssertThat(loaded.Offhand).IsEqual(CombatOffhand.Shield);
-        AssertThat(PlannerChoicesStore.Load(FilePath, 9).Weapon).IsEqual(CombatWeapon.Axe);
     }
 
     [TestCase]
@@ -138,8 +111,8 @@ public sealed class PlannerChoicesTests
         saved.CorruptorCounts[2] = 7;
         saved.CorruptorCounts[TreeEffects.CorruptorCount - 1] = 20;
 
-        AssertThat(PlannerChoicesStore.Save(FilePath, 7, saved)).IsTrue();
-        var loaded = PlannerChoicesStore.Load(FilePath, 7);
+        AssertThat(Save(7, saved)).IsTrue();
+        var loaded = Load(7);
 
         AssertThat(loaded.CorruptorTicks).IsEqual(0x5u);
         AssertThat(loaded.CorruptorCounts[0]).IsEqual(2);
@@ -154,7 +127,7 @@ public sealed class PlannerChoicesTests
     {
         WriteWords(2, 1, 7, (uint)CombatWeapon.Sword, (uint)CombatOffhand.Shield, 0x5, 0x400000, 0x800);
 
-        var loaded = PlannerChoicesStore.Load(FilePath, 7);
+        var loaded = Load(7);
 
         AssertThat(loaded.Weapon).IsEqual(CombatWeapon.Sword);
         AssertThat(loaded.Offhand).IsEqual(CombatOffhand.Shield);
@@ -174,8 +147,8 @@ public sealed class PlannerChoicesTests
         saved.CorruptorCounts[2] = 5;
         saved.CorruptorCounts[3] = 30;
 
-        AssertThat(PlannerChoicesStore.Save(FilePath, 7, saved)).IsTrue();
-        var loaded = PlannerChoicesStore.Load(FilePath, 7);
+        AssertThat(Save(7, saved)).IsTrue();
+        var loaded = Load(7);
 
         AssertThat(loaded.CorruptorCounts.Take(4)).ContainsExactly(1, 20, 5, 20);
     }
@@ -189,8 +162,8 @@ public sealed class PlannerChoicesTests
         saved.EnchantCounts[6] = 5;
         saved.GearTicks = 0x100001;
 
-        AssertThat(PlannerChoicesStore.Save(FilePath, 7, saved)).IsTrue();
-        var loaded = PlannerChoicesStore.Load(FilePath, 7);
+        AssertThat(Save(7, saved)).IsTrue();
+        var loaded = Load(7);
 
         AssertThat(loaded.EnchantTicks).IsEqual(0x41u);
         AssertThat(loaded.EnchantCounts[0]).IsEqual(2);
@@ -220,7 +193,7 @@ public sealed class PlannerChoicesTests
             0,
             0);
 
-        var loaded = PlannerChoicesStore.Load(FilePath, 7);
+        var loaded = Load(7);
 
         AssertThat(loaded.Weapon).IsEqual(CombatWeapon.Sword);
         AssertThat(loaded.SpellToggles).IsEqual(0x5u);
@@ -242,43 +215,97 @@ public sealed class PlannerChoicesTests
         saved.EnchantCounts[2] = 5;
         saved.EnchantCounts[3] = 30;
 
-        AssertThat(PlannerChoicesStore.Save(FilePath, 7, saved)).IsTrue();
-        var loaded = PlannerChoicesStore.Load(FilePath, 7);
+        AssertThat(Save(7, saved)).IsTrue();
+        var loaded = Load(7);
 
         AssertThat(loaded.EnchantCounts.Take(4)).ContainsExactly(1, 20, 5, 20);
     }
 
     [TestCase]
-    public void AFullFile_DropsTheOldestCharacter()
+    public void ToJsonThenFromJson_KeepsEveryChoice()
     {
-        for (uint character = 1; character <= 256; character++)
-        {
-            PlannerChoicesStore.Save(FilePath, character, Choices(CombatWeapon.Axe, CombatOffhand.None));
-        }
+        var choices = Choices(CombatWeapon.Sword, CombatOffhand.Shield);
+        choices.SpellToggles = 0x5;
+        choices.TarotCards = (1ul << 22) | (1ul << 43);
+        choices.CorruptorTicks = 0x3;
+        choices.CorruptorCounts[0] = 2;
+        choices.CorruptorCounts[1] = 4;
+        choices.EnchantTicks = 0x41;
+        choices.EnchantCounts[0] = 3;
+        choices.EnchantCounts[6] = 5;
+        choices.GearTicks = 0x100001;
 
-        PlannerChoicesStore.Save(FilePath, 1000, Choices(CombatWeapon.Staff, CombatOffhand.None));
+        var loaded = PlannerChoices.FromJson(choices.ToJson());
 
-        AssertThat(PlannerChoicesStore.Load(FilePath, 1).Weapon).IsNull();
-        AssertThat(PlannerChoicesStore.Load(FilePath, 2).Weapon).IsEqual(CombatWeapon.Axe);
-        AssertThat(PlannerChoicesStore.Load(FilePath, 1000).Weapon).IsEqual(CombatWeapon.Staff);
+        AssertThat(loaded.ToJson().GetRawText()).IsEqual(choices.ToJson().GetRawText());
+        AssertThat(loaded.Changed).IsFalse();
     }
 
     [TestCase]
-    public void TheFile_IsTheCurrentClientsLayout()
+    public void FromJson_RepairsUndefinedWeaponsAndCounts()
     {
-        PlannerChoicesStore.Save(FilePath, 7180, Choices(CombatWeapon.Axe, CombatOffhand.None));
+        using var document = JsonDocument.Parse(
+            """{"weapon":999,"offhand":-5,"corruptorTicks":3,"corruptorCounts":[0,30,-2],"enchantCounts":null}""");
 
-        var bytes = File.ReadAllBytes(FilePath);
+        var loaded = PlannerChoices.FromJson(document.RootElement);
 
-        AssertThat(bytes.Length).IsEqual(88);
-        AssertThat(Words(bytes).Take(5)).ContainsExactly(4u, 1u, 7180u, (uint)CombatWeapon.Axe, 0u);
+        AssertThat(loaded.Weapon).IsNull();
+        AssertThat(loaded.Offhand).IsNull();
+        AssertThat(loaded.CorruptorCounts.Take(3)).ContainsExactly(1, 20, 0);
+        AssertThat(loaded.EnchantCounts.Distinct().ToArray()).ContainsExactly(0);
     }
+
+    [TestCase]
+    public void FromJson_OfAMissingElement_IsEmpty() => AssertThat(PlannerChoices.FromJson(default).Weapon).IsNull();
+
+    [TestCase]
+    public void FromJson_OfSomethingElse_IsEmpty()
+    {
+        using var document = JsonDocument.Parse("[1,2]");
+
+        AssertThat(PlannerChoices.FromJson(document.RootElement).Weapon).IsNull();
+    }
+
+    [TestCase]
+    public void Changed_IsTrueAfterAToggle_AndFalseAfterClearChanged()
+    {
+        var choices = PlannerChoices.Empty();
+        AssertThat(choices.Changed).IsFalse();
+
+        choices.ToggleGear(3);
+        AssertThat(choices.Changed).IsTrue();
+
+        choices.ClearChanged();
+        AssertThat(choices.Changed).IsFalse();
+    }
+
+    [TestCase]
+    public void ImportAll_ReadsEveryRecordOfTheOldFile()
+    {
+        Save(11, Choices(CombatWeapon.Dagger, CombatOffhand.DualWield));
+        Save(22, Choices(CombatWeapon.Staff, CombatOffhand.None));
+
+        var all = PlannerChoices.ImportAll(File.ReadAllBytes(FilePath));
+
+        AssertThat(all.Keys).ContainsExactlyInAnyOrder(11u, 22u);
+        AssertThat(all[22].Weapon).IsEqual(CombatWeapon.Staff);
+    }
+
+    private bool Save(uint character, PlannerChoices choices)
+    {
+        saved[character] = choices;
+        File.WriteAllBytes(FilePath, OldPlannerFile.Write(saved));
+        return true;
+    }
+
+    private PlannerChoices Load(uint character) =>
+        File.Exists(FilePath) && PlannerChoicesStore.ReadAll(File.ReadAllBytes(FilePath))
+            .TryGetValue(character, out var found)
+            ? found
+            : new PlannerChoices();
 
     private static PlannerChoices Choices(CombatWeapon weapon, CombatOffhand offhand) =>
         new() { Weapon = weapon, Offhand = offhand };
-
-    private static IEnumerable<uint> Words(byte[] bytes) =>
-        Enumerable.Range(0, bytes.Length / 4).Select(index => BitConverter.ToUInt32(bytes, index * 4));
 
     private void WriteFormatOneFile() => WriteWords(1, 1, 7, (uint)CombatWeapon.Sword, (uint)CombatOffhand.Shield);
 
