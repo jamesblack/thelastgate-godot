@@ -1,3 +1,4 @@
 [
-  { "id": "dogicapixel", "name": "Dogica Pixel", "file": "dogicapixel-regular.ttf", "size": 8, "offset": -1, "smooth": false }
+  { "id": "dogicapixel", "name": "Dogica Pixel", "file": "dogicapixel-regular.ttf", "size": 8, "offset": -1, "smooth": false },
+  { "id": "volter", "name": "Volter Goldfish", "file": "volter-goldfish.ttf", "size": 9, "offset": 0, "smooth": false }
 ]

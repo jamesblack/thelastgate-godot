@@ -4,8 +4,9 @@ namespace TheLastGate.Tests;
 
 public class ShippedFontsTests
 {
-    private const string LicenceSuffix = "-ofl.txt";
-    private const string RegularSuffix = "-regular.ttf";
+    private const string RegularSuffix = "-regular";
+
+    private static readonly string[] LicenceSuffixes = ["-ofl.txt", "-licence.txt"];
 
     private static readonly string FontsFolder = Path.Combine(RepositoryFolder.Find(), "data", "fonts");
 
@@ -16,7 +17,8 @@ public class ShippedFontsTests
     public void Catalogue_ParsesWithNoProblems() => Assert.Empty(Catalogue().Problems);
 
     [Fact]
-    public void Catalogue_ListsDogicaPixel() => Assert.Equal("dogicapixel", Assert.Single(Catalogue().Fonts).Id);
+    public void Catalogue_ListsDogicaPixelThenVolter() =>
+        Assert.Equal(["dogicapixel", "volter"], Catalogue().Fonts.Select(font => font.Id));
 
     [Fact]
     public void EveryListedFile_Exists()
@@ -32,8 +34,11 @@ public class ShippedFontsTests
     {
         foreach (var font in Catalogue().Fonts)
         {
-            var licence = font.File.Replace(RegularSuffix, LicenceSuffix, StringComparison.Ordinal);
-            Assert.True(File.Exists(Path.Combine(FontsFolder, licence)), $"{font.File} has no {licence}.");
+            var name = Path.GetFileNameWithoutExtension(font.File).Replace(RegularSuffix, "", StringComparison.Ordinal);
+            var licences = LicenceSuffixes.Select(suffix => name + suffix);
+            Assert.True(
+                licences.Any(licence => File.Exists(Path.Combine(FontsFolder, licence))),
+                $"{font.File} has none of {string.Join(", ", licences)}.");
         }
     }
 

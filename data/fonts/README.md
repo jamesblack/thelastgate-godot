@@ -2,11 +2,12 @@
 
 Fonts players can choose for the game's text in Options → Display. The current client's bitmap font is built in and stays the default; it isn't listed here. Captions (the names on the gear and smith slots) always use Silkscreen, which is built into the game, as are the launcher's fonts in `game/fonts/`.
 
-Each font ships with its licence beside it as `<name>-ofl.txt`.
+Each font ships with its licence beside it as `<name>-ofl.txt`, or `<name>-licence.txt` when it isn't the OFL.
 
 | File | Font | Licence |
 |---|---|---|
 | `dogicapixel-regular.ttf` | Dogica Pixel, by Roberto Mocci | SIL Open Font License 1.1 |
+| `volter-goldfish.ttf` | Volter (Goldfish), made by Sulake for Habbo Hotel | Distributed as freeware, with no licence text |
 
 ## `fonts.json`
 
