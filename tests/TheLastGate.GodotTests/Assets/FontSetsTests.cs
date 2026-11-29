@@ -19,12 +19,11 @@ public class FontSetsTests
     private static FontSets Shipped() => new(FontSets.ReadCatalogue(DataRoot), DataRoot);
 
     [TestCase]
-    public void TheShippedFolder_OffersDogicaPixel()
+    public void TheShippedFolder_OffersDogicaPixelThenVolter()
     {
-        var entry = Shipped().Available.Single();
+        var names = string.Join(", ", Shipped().Available.Select(entry => entry.Name));
 
-        AssertThat(entry.Id).IsEqual(Dogica);
-        AssertThat(entry.Name).IsEqual("Dogica Pixel");
+        AssertThat(names).IsEqual("Dogica Pixel, Volter Goldfish");
     }
 
     [TestCase]
