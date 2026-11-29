@@ -548,6 +548,36 @@ public class ItemLooksTests
         { MapCommandPackets.ForCharacter(ClientCommand.Look, 5), false },
     };
 
+    [Fact]
+    public void ALookAnsweredAfterItTimedOut_IsNotKeptForTheNextSlot()
+    {
+        looks.SlotChanged(ItemSlotKind.Inventory, 3, Sword);
+        looks.SlotChanged(ItemSlotKind.Inventory, 9, Shield);
+        Ticks(4);
+        Ticks(31);
+
+        Answer(Header, Description);
+        Answer(OtherHeader, Description);
+
+        Assert.NotEqual(Header, looks.For(ItemSlotKind.Inventory, 9, Shield)?.Lines[0]);
+    }
+
+    [Fact]
+    public void AfterATimeout_TheNextSlotIsFetchedOnceLateRepliesHaveHadTimeToArrive()
+    {
+        looks.SlotChanged(ItemSlotKind.Inventory, 3, Sword);
+        looks.SlotChanged(ItemSlotKind.Inventory, 9, Shield);
+        Ticks(4);
+        Ticks(31);
+        sent.Clear();
+
+        Ticks(99);
+        Assert.Empty(sent);
+        Ticks(1);
+
+        Assert.Equal([ItemLook(9), ItemLook(9)], sent);
+    }
+
     private static byte[] RightClick(int slot) => ClientPackets.ThreeValues(ClientCommand.InventoryLook, slot, 0, 0);
 
     private static byte[] ItemLook(int slot) => InventoryPackets.For(InventoryAction.LookAtItem, slot, 0);

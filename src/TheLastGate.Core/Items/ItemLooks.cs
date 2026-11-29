@@ -24,6 +24,7 @@ public sealed class ItemLooks
     private const int DebounceTicks = 4;
     private const int RefetchTicks = 40;
     private const int TimeoutTicks = 30;
+    private const int LateReplyTicks = 100;
     private const int ManualPauseTicks = 20;
     private const int MaxFailures = 2;
     private const int MaxHeaderless = 64;
@@ -214,9 +215,12 @@ public sealed class ItemLooks
         using var timing = Timings.Measure("tick.itemlooks");
         capture.EndOfTick();
         tick++;
+        // A reply that comes after its look timed out would otherwise be taken as the next slot's, and every slot
+        // after it would then get the one before's text.
         if (flight != null && tick - flight.SentTick > TimeoutTicks)
         {
             Abandon();
+            pauseUntil = tick + LateReplyTicks;
         }
 
         capture.DropUnansweredSentBefore(tick - TimeoutTicks);
