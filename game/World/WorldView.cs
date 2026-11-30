@@ -484,6 +484,14 @@ public partial class WorldView : Node2D
             return;
         }
 
+        // The server scrolls the map and sets its origin only for our own character, so while spectating every
+        // tile keeps our position and each of the target's steps would glide forward and back again.
+        if (State.Spectating)
+        {
+            StopGliding();
+            return;
+        }
+
         glidePoints.Clear();
         for (var tileIndex = 0; tileIndex < TileCount; tileIndex++)
         {
@@ -997,6 +1005,18 @@ public partial class WorldView : Node2D
         }
 
         Refresh();
+    }
+
+    private void StopGliding()
+    {
+        if (!glideRecorded)
+        {
+            return;
+        }
+
+        glide = new MovementGlide();
+        glideRecorded = false;
+        SnapToTicks();
     }
 
     private void PlaceGlided()
