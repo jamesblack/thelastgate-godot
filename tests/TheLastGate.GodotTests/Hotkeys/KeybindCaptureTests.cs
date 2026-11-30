@@ -109,14 +109,14 @@ public class KeybindCaptureTests
     }
 
     [TestCase]
-    public void Capture_BindsAModifierOnItsOwnToAHoldBinding()
+    public void Capture_BindsModifiersOnTheirOwnToAHoldBinding()
     {
         window.StartCapture("item_tooltip_hotkey");
+        var ctrlShift = KeyChord.OfModifiers(MapKeys.Ctrl | MapKeys.Shift);
 
-        var change = window.Capture(new KeyChord(KeyNames.Shift, MapKeys.Ctrl), Current);
+        var change = window.Capture(ctrlShift, Current);
 
-        AssertThat(change?.Changes)
-            .ContainsExactly(new BindingChange("item_tooltip_hotkey", new KeyChord(KeyNames.Shift, MapKeys.None)));
+        AssertThat(change?.Changes).ContainsExactly(new BindingChange("item_tooltip_hotkey", ctrlShift));
         AssertThat(window.Capturing).IsNull();
     }
 

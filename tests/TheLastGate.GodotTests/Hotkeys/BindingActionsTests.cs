@@ -34,6 +34,7 @@ public class BindingActionsTests
         ["swap_position_hotkey"] = null,
         ["who_hotkey"] = null,
         ["area_use_hotkey"] = null,
+        ["trash_item_hotkey"] = "Shift+Ctrl+Alt",
         ["display_debug_information_hotkey"] = "F11",
         ["exit_hotkey"] = "F12",
         ["my_buff_hotkey"] = null,
@@ -85,6 +86,7 @@ public class BindingActionsTests
     [TestCase("Keypad 5")]
     [TestCase("Keypad +")]
     [TestCase("PgUp")]
+    [TestCase("Delete")]
     [TestCase("`")]
     [TestCase("Space")]
     [TestCase("Alt")]
@@ -136,6 +138,42 @@ public class BindingActionsTests
 
         AssertThat(heldWhileDown).IsTrue();
         AssertThat(Input.IsActionPressed("item_tooltip_hotkey")).IsFalse();
+    }
+
+    [TestCase]
+    public void TheTrashKeyIsHeldWhileShiftCtrlAndAltAreDownInAnyOrder()
+    {
+        Keyboard.Hold(Key.Alt, MapKeys.Alt);
+        Keyboard.Hold(Key.Shift, MapKeys.Alt | MapKeys.Shift);
+        AssertThat(BindingActions.IsHeld("trash_item_hotkey")).IsFalse();
+        Keyboard.Hold(Key.Ctrl, MapKeys.Alt | MapKeys.Shift | MapKeys.Ctrl);
+        var heldWithAllThree = BindingActions.IsHeld("trash_item_hotkey");
+
+        Keyboard.Release(Key.Ctrl, MapKeys.Alt | MapKeys.Shift);
+        var heldWithoutCtrl = BindingActions.IsHeld("trash_item_hotkey");
+        Keyboard.Release(Key.Shift, MapKeys.Alt);
+        Keyboard.Release(Key.Alt, MapKeys.None);
+
+        AssertThat(heldWithAllThree).IsTrue();
+        AssertThat(heldWithoutCtrl).IsFalse();
+    }
+
+    [TestCase]
+    public void IsHeld_IsFalseForAnUnboundBinding()
+    {
+        BindingActions.Apply([new BindingChange("trash_item_hotkey", null)]);
+
+        AssertThat(BindingActions.IsHeld("trash_item_hotkey")).IsFalse();
+    }
+
+    [TestCase]
+    public void OfModifiers_NamesTheModifiersInTheOrderTheyAreShown()
+    {
+        var all = KeyChord.OfModifiers(MapKeys.Shift | MapKeys.Ctrl | MapKeys.Alt);
+
+        AssertThat(all).IsEqual(new KeyChord(KeyNames.Alt, MapKeys.Shift | MapKeys.Ctrl));
+        AssertThat(all.LongName).IsEqual("Shift+Ctrl+Alt");
+        AssertThat(KeyChord.OfModifiers(MapKeys.Shift)).IsEqual(new KeyChord(KeyNames.Shift, MapKeys.None));
     }
 
     [TestCase]

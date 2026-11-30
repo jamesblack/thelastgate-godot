@@ -41,6 +41,7 @@ public partial class HudView : Control
     private const int MaximumSlot = 5;
     private const string SwapSetHint = "Swap equipment with a stored alternate set.";
     private const string ItemTooltipBinding = "item_tooltip_hotkey";
+    private const string TrashItemBinding = "trash_item_hotkey";
     private const string WorldMapWindowScenePath = "res://Map/world_map_window.tscn";
     private const string PlannerWindowScenePath = "res://Planner/planner_window.tscn";
     private const string SessionStatsScenePath = "res://Hud/session_stats_window.tscn";
@@ -278,7 +279,8 @@ public partial class HudView : Control
                 () => InventoryClicks.Cursor(
                     Player.Inventory[inventory.SlotShownIn(clickedCell)],
                     HoldingItem,
-                    HeldKeys.Current()));
+                    HeldKeys.Current(),
+                    BindingActions.IsHeld(TrashItemBinding)));
         }
 
         state.LookShown += ShowLook;
@@ -737,6 +739,7 @@ public partial class HudView : Control
             player.HeldItem.Sprite != 0,
             button,
             keys,
+            BindingActions.IsHeld(TrashItemBinding),
             SaleToOpenShop(),
             selectedCharacter);
         foreach (var packet in packets)

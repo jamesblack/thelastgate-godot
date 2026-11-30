@@ -119,6 +119,25 @@ public class OptionsWindowViewTests
     }
 
     [TestCase]
+    public void Capturing_WaitsForModifiersToBeLetGo()
+    {
+        var key = view.GetNode("%Sections").FindChildren("Key", "", true, false).Cast<KeyButton>().First();
+        var captured = new List<KeyChord>();
+        view.KeyCaptured += captured.Add;
+        window.StartCapture(key.GetParent().GetParent().Name.ToString());
+        Show();
+
+        Keyboard.Hold(Key.Ctrl, MapKeys.Ctrl);
+        Keyboard.Hold(Key.Alt, MapKeys.Ctrl | MapKeys.Alt);
+        var capturedWhileHeld = captured.Count;
+        Keyboard.Release(Key.Alt, MapKeys.Ctrl);
+        Keyboard.Release(Key.Ctrl, MapKeys.None);
+
+        AssertThat(capturedWhileHeld).IsEqual(0);
+        AssertThat(captured).ContainsExactly(KeyChord.OfModifiers(MapKeys.Ctrl | MapKeys.Alt));
+    }
+
+    [TestCase]
     public void ConfirmingReset_TurnsTheButtonRed()
     {
         window.ChooseReset();

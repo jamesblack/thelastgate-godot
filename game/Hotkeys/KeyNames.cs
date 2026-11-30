@@ -12,7 +12,7 @@ public static class KeyNames
 
     private static readonly string[] Special =
     [
-        "Space", "Tab", "Backspace", "Insert", "Home", "End", "PgUp", "PgDn", "Up", "Down", "Left", "Right",
+        "Space", "Tab", "Backspace", "Insert", "Delete", "Home", "End", "PgUp", "PgDn", "Up", "Down", "Left", "Right",
         "-", "=", "[", "]", "\\", ";", "'", ",", ".", "/", "`", Shift, Ctrl, Alt,
         "Keypad *", "Keypad /", "Keypad -", "Keypad +", "Keypad .",
     ];

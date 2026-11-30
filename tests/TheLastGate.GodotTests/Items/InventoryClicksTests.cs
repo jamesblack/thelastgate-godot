@@ -23,9 +23,10 @@ public class InventoryClicksTests
     [TestCase(MapKeys.Ctrl, InventoryAction.MoveStack)]
     [TestCase(MapKeys.Alt, InventoryAction.MoveStack)]
     [TestCase(MapKeys.Shift | MapKeys.Ctrl, InventoryAction.MoveStack)]
+    [TestCase(AllKeys, InventoryAction.MoveStack)]
     public void Packets_SendsTheInventoryActionForALeftClick(MapKeys keys, InventoryAction action)
     {
-        AssertThat(InventoryClicks.Packets(Slot, Plain, false, MapButton.Left, keys, null, Selected))
+        AssertThat(InventoryClicks.Packets(Slot, Plain, false, MapButton.Left, keys, false, null, Selected))
             .ContainsExactly(InventoryPackets.For(action, Slot, Selected));
     }
 
@@ -33,36 +34,56 @@ public class InventoryClicksTests
     public void Packets_SellsIntoAnOpenShopOnAControlClick()
     {
         AssertThat(
-                InventoryClicks.Packets(Slot, Plain, false, MapButton.Left, MapKeys.Ctrl, new ShopSale(5, 2), Selected))
+                InventoryClicks.Packets(
+                    Slot,
+                    Plain,
+                    false,
+                    MapButton.Left,
+                    MapKeys.Ctrl,
+                    false,
+                    new ShopSale(5, 2),
+                    Selected))
             .ContainsExactly(ClientPackets.ThreeValues(ClientCommand.QuickShop, 5, Slot, 2));
     }
 
-    [TestCase]
-    public void Packets_TrashesAPlainItemWithAllThreeKeys()
+    [TestCase(MapKeys.None)]
+    [TestCase(AllKeys)]
+    public void Packets_TrashesAPlainItemWhileTheTrashKeyIsHeld(MapKeys keys)
     {
-        AssertThat(InventoryClicks.Packets(Slot, Plain, false, MapButton.Left, AllKeys, null, Selected))
+        AssertThat(InventoryClicks.Packets(Slot, Plain, false, MapButton.Left, keys, true, null, Selected))
             .ContainsExactly(
                 InventoryPackets.For(InventoryAction.SwapWithInventorySlot, Slot, Selected),
                 InventoryPackets.For(InventoryAction.Special, 0, Selected));
     }
 
-    [TestCase(0, 2, false)]
-    [TestCase(0, 4, false)]
-    [TestCase(0, 8, false)]
-    [TestCase(3, 0, false)]
-    [TestCase(0, 0, true)]
-    public void Packets_KeepsSpecialStackedOrSwappedItemsFromTheTrash(int stack, int flags, bool holdingItem)
+    [TestCase]
+    public void Packets_TrashesAWholeStack()
     {
-        var item = new ItemSlot(700, 0, (byte)stack, (byte)flags);
+        var scrolls = new ItemSlot(700, 0, 5, 0);
 
-        AssertThat(InventoryClicks.Packets(Slot, item, holdingItem, MapButton.Left, AllKeys, null, Selected)).IsEmpty();
+        AssertThat(InventoryClicks.Packets(Slot, scrolls, false, MapButton.Left, MapKeys.None, true, null, Selected))
+            .ContainsExactly(
+                InventoryPackets.For(InventoryAction.SwapWithInventorySlot, Slot, Selected),
+                InventoryPackets.For(InventoryAction.Special, 0, Selected));
+    }
+
+    [TestCase(2, false)]
+    [TestCase(4, false)]
+    [TestCase(8, false)]
+    [TestCase(0, true)]
+    public void Packets_KeepsSpecialOrSwappedItemsFromTheTrash(int flags, bool holdingItem)
+    {
+        var item = new ItemSlot(700, 0, 0, (byte)flags);
+
+        AssertThat(InventoryClicks.Packets(Slot, item, holdingItem, MapButton.Left, MapKeys.None, true, null, Selected))
+            .IsEmpty();
     }
 
     [TestCase(MapKeys.None)]
     [TestCase(MapKeys.Shift)]
     public void Packets_LooksAtTheItemOnARightClick(MapKeys keys)
     {
-        AssertThat(InventoryClicks.Packets(Slot, Plain, false, MapButton.Right, keys, null, Selected))
+        AssertThat(InventoryClicks.Packets(Slot, Plain, false, MapButton.Right, keys, false, null, Selected))
             .ContainsExactly(ClientPackets.ThreeValues(ClientCommand.InventoryLook, Slot, 0, Selected));
     }
 
@@ -71,29 +92,37 @@ public class InventoryClicksTests
     [TestCase(MapButton.None, MapKeys.None)]
     public void Packets_SendsNothingForOtherClicks(MapButton button, MapKeys keys)
     {
-        AssertThat(InventoryClicks.Packets(Slot, Plain, false, button, keys, null, Selected)).IsEmpty();
+        AssertThat(InventoryClicks.Packets(Slot, Plain, false, button, keys, false, null, Selected)).IsEmpty();
     }
 
-    [TestCase(true, false, MapKeys.None, MouseCursor.Use)]
-    [TestCase(false, true, MapKeys.None, MouseCursor.None)]
-    [TestCase(true, true, MapKeys.Shift, MouseCursor.Swap)]
-    [TestCase(true, false, MapKeys.Shift, MouseCursor.Take)]
-    [TestCase(false, true, MapKeys.Shift, MouseCursor.Drop)]
-    [TestCase(false, false, MapKeys.Shift, MouseCursor.None)]
-    [TestCase(true, true, MapKeys.Ctrl, MouseCursor.None)]
-    [TestCase(true, false, MapKeys.Ctrl, MouseCursor.Take)]
-    [TestCase(false, true, MapKeys.Alt, MouseCursor.Drop)]
-    [TestCase(true, false, AllKeys, MouseCursor.Trash)]
-    [TestCase(true, true, AllKeys, MouseCursor.None)]
-    [TestCase(false, false, AllKeys, MouseCursor.None)]
-    public void Cursor_ShowsWhatALeftClickWouldDo(bool hasItem, bool holdingItem, MapKeys keys, MouseCursor cursor)
+    [TestCase(true, false, MapKeys.None, false, MouseCursor.Use)]
+    [TestCase(false, true, MapKeys.None, false, MouseCursor.None)]
+    [TestCase(true, true, MapKeys.Shift, false, MouseCursor.Swap)]
+    [TestCase(true, false, MapKeys.Shift, false, MouseCursor.Take)]
+    [TestCase(false, true, MapKeys.Shift, false, MouseCursor.Drop)]
+    [TestCase(false, false, MapKeys.Shift, false, MouseCursor.None)]
+    [TestCase(true, true, MapKeys.Ctrl, false, MouseCursor.None)]
+    [TestCase(true, false, MapKeys.Ctrl, false, MouseCursor.Take)]
+    [TestCase(false, true, MapKeys.Alt, false, MouseCursor.Drop)]
+    [TestCase(true, false, AllKeys, false, MouseCursor.Take)]
+    [TestCase(true, false, MapKeys.None, true, MouseCursor.Trash)]
+    [TestCase(true, false, AllKeys, true, MouseCursor.Trash)]
+    [TestCase(true, true, MapKeys.None, true, MouseCursor.None)]
+    [TestCase(false, false, MapKeys.None, true, MouseCursor.None)]
+    public void Cursor_ShowsWhatALeftClickWouldDo(
+        bool hasItem,
+        bool holdingItem,
+        MapKeys keys,
+        bool trashing,
+        MouseCursor cursor)
     {
-        AssertThat(InventoryClicks.Cursor(hasItem ? Plain : Empty, holdingItem, keys)).IsEqual(cursor);
+        AssertThat(InventoryClicks.Cursor(hasItem ? Plain : Empty, holdingItem, keys, trashing)).IsEqual(cursor);
     }
 
     [TestCase]
     public void Cursor_ShowsNoTrashForAnItemThatCannotBeTrashed()
     {
-        AssertThat(InventoryClicks.Cursor(new ItemSlot(700, 0, 2, 0), false, AllKeys)).IsEqual(MouseCursor.None);
+        AssertThat(InventoryClicks.Cursor(new ItemSlot(700, 0, 0, 2), false, MapKeys.None, true))
+            .IsEqual(MouseCursor.None);
     }
 }

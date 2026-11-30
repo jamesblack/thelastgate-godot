@@ -1,4 +1,5 @@
 using Godot;
+using TheLastGate.World;
 
 namespace TheLastGate.GodotTests;
 
@@ -14,6 +15,10 @@ public static class Keyboard
         Send(new InputEventKey { Keycode = key, CtrlPressed = ctrl, ShiftPressed = shift });
     }
 
+    public static void Hold(Key key, MapKeys down) => Send(WithModifiers(key, down, true));
+
+    public static void Release(Key key, MapKeys down) => Send(WithModifiers(key, down, false));
+
     public static void HoldUntilItRepeats(Key key)
     {
         Send(new InputEventKey { Keycode = key, Pressed = true });
@@ -28,6 +33,15 @@ public static class Keyboard
             Press(Key.A + (char.ToUpperInvariant(letter) - 'A'), typed: letter);
         }
     }
+
+    private static InputEventKey WithModifiers(Key key, MapKeys down, bool pressed) => new()
+    {
+        Keycode = key,
+        ShiftPressed = down.HasFlag(MapKeys.Shift),
+        CtrlPressed = down.HasFlag(MapKeys.Ctrl),
+        AltPressed = down.HasFlag(MapKeys.Alt),
+        Pressed = pressed,
+    };
 
     private static void Send(InputEventKey key)
     {

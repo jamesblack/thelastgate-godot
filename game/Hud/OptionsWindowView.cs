@@ -40,6 +40,7 @@ public partial class OptionsWindowView : Control
     private readonly Dictionary<string, Label> macroKeyWarnings = [];
     private readonly Dictionary<ProceduralSlider, Label> valueLabels = [];
     private string? capturing;
+    private MapKeys modifiersPressed;
     private IReadOnlyList<KeybindRow> shownKeybindRows = [];
 
     private ProceduralCheckBox SoundEnabled => GetNode<ProceduralCheckBox>("%SoundRow/Line/Box");
@@ -168,9 +169,17 @@ public partial class OptionsWindowView : Control
         GetViewport().SetInputAsHandled();
         if (!key.Pressed)
         {
+            CaptureModifiers();
             return;
         }
 
+        if (ModifierOf(key.Keycode) is var modifier and not MapKeys.None)
+        {
+            modifiersPressed |= modifier;
+            return;
+        }
+
+        modifiersPressed = MapKeys.None;
         if (key.Keycode == Key.Escape)
         {
             CaptureCancelled?.Invoke();
@@ -185,6 +194,27 @@ public partial class OptionsWindowView : Control
         }
     }
 
+    // Modifiers alone are captured once they are let go, so a chord of several of them can be pressed one at a time.
+    private void CaptureModifiers()
+    {
+        if (modifiersPressed == MapKeys.None)
+        {
+            return;
+        }
+
+        var chord = KeyChord.OfModifiers(modifiersPressed);
+        modifiersPressed = MapKeys.None;
+        KeyCaptured?.Invoke(chord);
+    }
+
+    private static MapKeys ModifierOf(Key key) => key switch
+    {
+        Key.Shift => MapKeys.Shift,
+        Key.Ctrl => MapKeys.Ctrl,
+        Key.Alt => MapKeys.Alt,
+        _ => MapKeys.None,
+    };
+
     public void ShowOptions(
         OptionsWindow window,
         ClientSettings? settings,
@@ -192,6 +222,11 @@ public partial class OptionsWindowView : Control
         IReadOnlyList<string> macroLines)
     {
         capturing = window.Capturing;
+        if (capturing == null)
+        {
+            modifiersPressed = MapKeys.None;
+        }
+
         Visible = window.IsOpen;
         if (!Visible || settings == null)
         {

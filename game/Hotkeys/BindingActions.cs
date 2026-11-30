@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using TheLastGate.Game;
 using TheLastGate.World;
 
 namespace TheLastGate.Hotkeys;
@@ -34,6 +35,12 @@ public static class BindingActions
 
         return InputMap.HasAction(id) ? FirstChord(InputMap.ActionGetEvents(id)) : null;
     }
+
+    // Godot presses an action only when its chord's last key goes down, so a chord of modifiers alone would depend on
+    // the order they were pressed in.
+    public static bool IsHeld(string id) =>
+        For(id) is { } chord && Input.IsKeyPressed(KeysByName[chord.Key])
+        && (HeldKeys.Current() & chord.Modifiers) == chord.Modifiers;
 
     public static void Apply(IEnumerable<BindingChange> changes)
     {
@@ -105,6 +112,7 @@ public static class BindingActions
         Key.Tab => "Tab",
         Key.Backspace => "Backspace",
         Key.Insert => "Insert",
+        Key.Delete => "Delete",
         Key.Home => "Home",
         Key.End => "End",
         Key.Pageup => "PgUp",

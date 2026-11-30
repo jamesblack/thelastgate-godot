@@ -4,7 +4,6 @@ using System.Linq;
 using TheLastGate.Assets;
 using TheLastGate.Hotkeys;
 using TheLastGate.State;
-using TheLastGate.World;
 
 namespace TheLastGate.Windows;
 
@@ -64,14 +63,9 @@ public sealed class OptionsWindow
             return null;
         }
 
-        if (IsModifier(chord.Key))
+        if (IsModifier(chord.Key) && !Bindings.All.First(binding => binding.Id == id).Hold)
         {
-            if (!Bindings.All.First(binding => binding.Id == id).Hold)
-            {
-                return null;
-            }
-
-            chord = chord with { Modifiers = MapKeys.None };
+            return null;
         }
 
         Capturing = null;

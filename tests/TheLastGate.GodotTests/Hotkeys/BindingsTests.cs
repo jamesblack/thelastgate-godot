@@ -11,7 +11,7 @@ public class BindingsTests
     [TestCase]
     public void All_HasEveryBindingOfTheCurrentClientOnce()
     {
-        AssertThat(Bindings.All.Count).IsEqual(61);
+        AssertThat(Bindings.All.Count).IsEqual(62);
         AssertThat(Bindings.All.Select(binding => binding.Id).Distinct().Count()).IsEqual(Bindings.All.Count);
     }
 

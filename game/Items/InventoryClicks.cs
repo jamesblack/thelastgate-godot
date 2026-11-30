@@ -8,7 +8,6 @@ namespace TheLastGate.Items;
 
 public static class InventoryClicks
 {
-    private const MapKeys AllKeys = MapKeys.Shift | MapKeys.Ctrl | MapKeys.Alt;
     private const int TrashHeldItem = 0;
 
     public static IReadOnlyList<byte[]> Packets(
@@ -17,6 +16,7 @@ public static class InventoryClicks
         bool holdingItem,
         MapButton button,
         MapKeys keys,
+        bool trashing,
         ShopSale? sale,
         int selectedCharacter)
     {
@@ -32,7 +32,7 @@ public static class InventoryClicks
             return [];
         }
 
-        if (keys == AllKeys)
+        if (trashing)
         {
             return CanTrash(item, holdingItem)
                 ?
@@ -54,10 +54,10 @@ public static class InventoryClicks
         return [InventoryPackets.For(action, slot, selectedCharacter)];
     }
 
-    public static MouseCursor Cursor(ItemSlot item, bool holdingItem, MapKeys keys)
+    public static MouseCursor Cursor(ItemSlot item, bool holdingItem, MapKeys keys, bool trashing)
     {
         var hasItem = item.Sprite != 0;
-        if (keys == AllKeys)
+        if (trashing)
         {
             return hasItem && CanTrash(item, holdingItem) ? MouseCursor.Trash : MouseCursor.None;
         }
@@ -81,7 +81,7 @@ public static class InventoryClicks
     private static bool CanTrash(ItemSlot item, bool holdingItem)
     {
         var flags = (CarriedItemFlags)item.Flags;
-        return !holdingItem && item.Stack == 0 && !flags.HasFlag(CarriedItemFlags.Soulstoned)
+        return !holdingItem && !flags.HasFlag(CarriedItemFlags.Soulstoned)
             && !flags.HasFlag(CarriedItemFlags.Enchanted) && !flags.HasFlag(CarriedItemFlags.Corrupted);
     }
 }
