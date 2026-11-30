@@ -117,7 +117,7 @@ public class MergePromptTests
         prompt.Open(notes, editor, new CategoryDrag(moving, true), Onto(places), there);
 
         notes.RemoveCategory(moving);
-        await Tree.ToSignal(Tree, SceneTree.SignalName.ProcessFrame);
+        await UntilThePromptHasProcessed();
 
         AssertThat(prompt.Visible).IsFalse();
         AssertThat(notes.FindCategory(there)).IsNotNull();
@@ -132,6 +132,13 @@ public class MergePromptTests
         Press("%Rename");
 
         AssertThat(TextFields.BeingTypedIn(prompt.GetViewport())).IsSame(prompt.GetNode<LineEdit>("%Name"));
+    }
+
+    // process_frame is emitted before nodes process, so one wait can resume before the prompt has run at all.
+    private static async Task UntilThePromptHasProcessed()
+    {
+        await Tree.ToSignal(Tree, SceneTree.SignalName.ProcessFrame);
+        await Tree.ToSignal(Tree, SceneTree.SignalName.ProcessFrame);
     }
 
     private static CategoryDropSlot Onto(int categoryId) => new(categoryId, -1, true);
