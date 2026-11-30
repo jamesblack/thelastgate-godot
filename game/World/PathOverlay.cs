@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using TheLastGate.Map;
 using TheLastGate.State;
 
 namespace TheLastGate.World;
@@ -45,7 +46,9 @@ public partial class PathOverlay : Node2D
         for (var tileIndex = 0; tileIndex < WorldMap.TileCount; tileIndex++)
         {
             ref readonly var tile = ref map.Tiles[tileIndex];
-            if (colours.TryGetValue((tile.X, tile.Y), out var rgb) && floorShown(tileIndex))
+            if (colours.TryGetValue((tile.X, tile.Y), out var rgb)
+                && floorShown(tileIndex)
+                && tile.BackgroundSprite != ExploredMapRecorder.EmptyFloorSprite)
             {
                 tiles.Add(
                     new PathTile(
