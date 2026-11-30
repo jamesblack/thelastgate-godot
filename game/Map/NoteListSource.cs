@@ -19,6 +19,9 @@ public sealed class NoteListSource(NoteSet notes, WorldMapEditor editor) : ICate
 
     public IReadOnlyList<CategoryRow> BuildRows() => Build(notes, editor.ExpandedCategories);
 
+    public IReadOnlyList<CategoryRow> BuildAllRows() =>
+        Build(notes, notes.Categories.Select(category => category.Id).ToHashSet());
+
     public CategoryRowLook Look(CategoryRow row)
     {
         if (row.IsCategory)

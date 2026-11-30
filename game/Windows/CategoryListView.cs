@@ -26,25 +26,49 @@ public partial class CategoryListView : Control
     private const int TickReach = 2;
 
     private readonly List<CategoryRowView> pool = [];
+    private readonly System.Collections.Generic.Dictionary<int, bool> searchToggles = [];
     private string builtKey = "";
     private CategoryDrag? dragged;
     private CategoryDropSlot? dropSlot;
     private int fittedRowHeight;
     private CategoryRowView? ghost;
+    private int highlightedMatch;
     private double lastAutoScroll;
     private int renamingId;
     private bool renamingIsCategory;
     private PackedScene? rowScene;
     private CategoryDrag? rowToShow;
     private IReadOnlyList<CategoryRow> rows = [];
+    private CategorySearchResult? searchResult;
+    private bool searchable;
     private ICategoryListSource? source;
 
     // For the style guide: shows sample notes that can be dragged about, in the game as in the editor.
     [Export] public bool Preview { get; set; }
 
-    public ScrollBar ScrollBar => GetNode<ScrollBar>("Cells/Column/ScrollBar");
+    [Export]
+    public bool Searchable
+    {
+        get => searchable;
+        set
+        {
+            searchable = value;
+            if (IsNodeReady())
+            {
+                Search.Visible = value;
+            }
+        }
+    }
 
-    private VBoxContainer Rows => GetNode<VBoxContainer>("Cells/List/Rows");
+    public string SearchText => Searchable ? Search.Text.Trim() : "";
+
+    public ScrollBar ScrollBar => GetNode<ScrollBar>("Layout/Cells/Column/ScrollBar");
+
+    private LineEdit Search => GetNode<LineEdit>("%Search");
+
+    private bool Searching => SearchText.Length > 0;
+
+    private VBoxContainer Rows => GetNode<VBoxContainer>("Layout/Cells/List/Rows");
 
     private Control DropLine => GetNode<Control>("DropLine");
 
@@ -71,6 +95,10 @@ public partial class CategoryListView : Control
     {
         ScrollBar.ValueChanged += _ => ShowRows();
         Rows.Resized += FillPool;
+        Search.Visible = Searchable;
+        Search.TextChanged += _ => StartNewSearch();
+        Search.TextSubmitted += _ => ClickHighlightedMatch();
+        Search.GuiInput += SearchKey;
         if (Engine.IsEditorHint() || Preview)
         {
             ShowSample();
@@ -84,12 +112,12 @@ public partial class CategoryListView : Control
             return;
         }
 
-        var key =
-            $"{RuntimeHelpers.GetHashCode(source)}:{source.Revision}:{string.Join(',', source.Expanded.Order())}";
+        var key = $"{RuntimeHelpers.GetHashCode(source)}:{source.Revision}:{string.Join(',', source.Expanded.Order())}"
+            + $":{SearchText}:{string.Join(',', searchToggles.Select(toggle => $"{toggle.Key}={toggle.Value}"))}";
         if (key != builtKey)
         {
             builtKey = key;
-            rows = source.BuildRows();
+            BuildRows(source);
         }
 
         // The HUD font that sets a row's height may reach the rows after they were first fitted.
@@ -122,6 +150,11 @@ public partial class CategoryListView : Control
 
     public override void _Notification(int what)
     {
+        if (what == NotificationVisibilityChanged && !Engine.IsEditorHint() && IsNodeReady() && !IsVisibleInTree())
+        {
+            ClearSearch();
+        }
+
         if (what == NotificationDragEnd)
         {
             dragged = null;
@@ -147,6 +180,24 @@ public partial class CategoryListView : Control
         }
     }
 
+    public void Toggle(int categoryId)
+    {
+        if (Searching)
+        {
+            searchToggles[categoryId] = searchResult?.Open.Contains(categoryId) != true;
+        }
+        else
+        {
+            source?.Expand(categoryId, !source.Expanded.Contains(categoryId));
+        }
+    }
+
+    public void ClearSearch()
+    {
+        Search.Text = "";
+        searchToggles.Clear();
+    }
+
     public void ScrollTo(int id, bool isCategory) => rowToShow = new CategoryDrag(id, isCategory);
 
     public void StartRename(int id, bool isCategory, string currentName)
@@ -170,7 +221,7 @@ public partial class CategoryListView : Control
 
     public override Variant _GetDragData(Vector2 atPosition)
     {
-        if (source is not { CanDrag: true } || RowUnder(atPosition) is not { } under
+        if (source is not { CanDrag: true } || Searching || RowUnder(atPosition) is not { } under
             || under.Index >= rows.Count)
         {
             return default;
@@ -226,6 +277,107 @@ public partial class CategoryListView : Control
         && fields.ContainsKey(DragId)
             ? new CategoryDrag(fields[DragId].AsInt32(), fields[DragIsCategory].AsBool())
             : null;
+
+    private void BuildRows(ICategoryListSource shownSource)
+    {
+        searchResult = Searching
+            ? CategorySearch.Filter(
+                shownSource.BuildAllRows(),
+                row => shownSource.Look(row).Text,
+                SearchText,
+                searchToggles)
+            : null;
+        rows = searchResult?.Rows ?? shownSource.BuildRows();
+        GetNode<Control>("%NothingMatches").Visible = Searching && rows.Count == 0;
+    }
+
+    private void StartNewSearch()
+    {
+        searchToggles.Clear();
+        highlightedMatch = 0;
+        ScrollBar.Value = 0;
+    }
+
+    private List<int> MatchIndexes()
+    {
+        var indexes = new List<int>();
+        if (searchResult is not { } result)
+        {
+            return indexes;
+        }
+
+        for (var index = 0; index < rows.Count; index++)
+        {
+            if (result.Matches.Contains(new CategoryDrag(rows[index].Id, rows[index].IsCategory)))
+            {
+                indexes.Add(index);
+            }
+        }
+
+        return indexes;
+    }
+
+    private int? HighlightedRowIndex()
+    {
+        var matches = MatchIndexes();
+        return matches.Count > 0 ? matches[Math.Clamp(highlightedMatch, 0, matches.Count - 1)] : null;
+    }
+
+    private void SearchKey(InputEvent inputEvent)
+    {
+        if (inputEvent is not InputEventKey { Pressed: true } key || !Search.IsEditing())
+        {
+            return;
+        }
+
+        if (key.Keycode is Key.Down or Key.Up)
+        {
+            MoveHighlight(key.Keycode == Key.Down ? 1 : -1);
+            Search.AcceptEvent();
+        }
+        else if (key.Keycode == Key.Escape && Search.Text.Length > 0)
+        {
+            ClearSearch();
+            Search.AcceptEvent();
+        }
+        else if (key.Keycode == Key.Escape)
+        {
+            Search.ReleaseFocus();
+            Search.AcceptEvent();
+        }
+    }
+
+    private void MoveHighlight(int step)
+    {
+        var matches = MatchIndexes();
+        if (matches.Count == 0)
+        {
+            return;
+        }
+
+        highlightedMatch = Math.Clamp(highlightedMatch + step, 0, matches.Count - 1);
+        var row = rows[matches[highlightedMatch]];
+        rowToShow = new CategoryDrag(row.Id, row.IsCategory);
+        ShowRows();
+    }
+
+    private void ClickHighlightedMatch()
+    {
+        if (HighlightedRowIndex() is not { } index)
+        {
+            return;
+        }
+
+        var row = rows[index];
+        if (row.IsCategory)
+        {
+            CategoryClicked?.Invoke(row.Id);
+        }
+        else
+        {
+            ItemClicked?.Invoke(row.Id);
+        }
+    }
 
     private CategoryRowView NewRow()
     {
@@ -317,10 +469,14 @@ public partial class CategoryListView : Control
             var row = pool[slot];
             row.Visible = index < rows.Count;
             row.Hoverable = dragged == null;
+            row.Highlighted = index < rows.Count && HighlightedRowIndex() == index;
             if (row.Visible)
             {
                 var shown = rows[index];
-                row.Show(shown, LookOf(shown), source.Expanded.Contains(shown.Id));
+                row.Show(
+                    shown,
+                    LookOf(shown),
+                    searchResult?.Open.Contains(shown.Id) ?? source.Expanded.Contains(shown.Id));
             }
         }
     }
@@ -328,6 +484,11 @@ public partial class CategoryListView : Control
     private CategoryRowLook LookOf(CategoryRow row)
     {
         var look = source!.Look(row);
+        if (searchResult?.Matches.Contains(new CategoryDrag(row.Id, row.IsCategory)) == true)
+        {
+            look = look with { Lit = true };
+        }
+
         if (dragged is { } drag && drag.Id == row.Id && drag.IsCategory == row.IsCategory)
         {
             return look with { State = CategoryRowState.Source };
@@ -351,7 +512,7 @@ public partial class CategoryListView : Control
         switch (button)
         {
             case MapButton.Left when row.IsCategory && pool[slot].OnChevron(at):
-                source.Expand(row.Id, !source.Expanded.Contains(row.Id));
+                Toggle(row.Id);
                 break;
             case MapButton.Left when row.IsCategory:
                 CategoryClicked?.Invoke(row.Id);

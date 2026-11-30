@@ -2307,7 +2307,7 @@ Colour = 9
 
 [node name="Text" type="Label" parent="Page/TreeRow/Notes" unique_id=1817564832]
 layout_mode = 2
-text = "game/Windows/category_list.tscn and category_row.tscn are the shared tree list. The list shows any ICategoryListSource (the map's notes, the depot's pages): the source builds the rows, says which categories are open and which drops it takes, and gives each row a look of text, an optional swatch, a state and an optional hover text, shown dim at the row's right end while it is hovered (a depot page away from its own character names that character). The list pools the rows beside the scroll bar. A row is indent 10 per level, the chevron (> closed, v open), a 9 x 9 swatch and the text; a look without a swatch leaves the swatch empty, as notes in their category's colour and every depot page do. Current is steel blue; Selected is steel blue with a G ring; hovered lights 2.2x; Dimmed (a hidden category) has Dim text and a dark swatch. Preview fills the list with sample notes, so drag them about here."
+text = "game/Windows/category_list.tscn and category_row.tscn are the shared tree list. The list shows any ICategoryListSource (the map's notes, the depot's pages): the source builds the rows, says which categories are open and which drops it takes, and gives each row a look of text, an optional swatch, a state and an optional hover text, shown dim at the row's right end while it is hovered (a depot page away from its own character names that character). The list pools the rows beside the scroll bar. A row is indent 10 per level, the chevron (> closed, v open), a 9 x 9 swatch and the text; a look without a swatch leaves the swatch empty, as notes in their category's colour and every depot page do. Current is steel blue; Selected is steel blue with a G ring; hovered lights 2.2x; Dimmed (a hidden category) has Dim text and a dark swatch. A search match (the look's Lit) has white text, unless it is Dimmed; the match the search box's arrow keys have reached (the row's Highlighted) has a G ring without a fill, so it reads apart from hover and from Selected. A list with Searchable has a search box above its rows (the depot and the map turn it on): typing shows the folders and items whose names match, lit, inside the folders above them, opened just for the search; a folder that matches only by its name stays closed and opens to show all it holds. Up and Down step through the matches while the box has the keyboard, Enter clicks the one reached, Escape clears the search and then gives the keys back. Dragging is off while searching, and \"Nothing matches\" shows when nothing does. Preview fills the list with sample notes, so drag them about here."
 custom_minimum_size = Vector2(380, 0)
 autowrap_mode = 3
 script = ExtResource("3_label")
@@ -2372,9 +2372,30 @@ PreviewState = 3
 PreviewDepth = 0
 PreviewColour = 4
 
+[node name="Lit" parent="Page/TreeRow/Examples/Example61/States" unique_id=1042794514 instance=ExtResource("16_row")]
+layout_mode = 2
+custom_minimum_size = Vector2(200, 0)
+PreviewText = "Pin: Armourer"
+PreviewState = 0
+PreviewDepth = 1
+PreviewColour = 1
+PreviewIsNote = true
+PreviewLit = true
+
+[node name="Highlighted" parent="Page/TreeRow/Examples/Example61/States" unique_id=1963555675 instance=ExtResource("16_row")]
+layout_mode = 2
+custom_minimum_size = Vector2(200, 0)
+PreviewText = "Pin: Armour run"
+PreviewState = 0
+PreviewDepth = 1
+PreviewColour = 1
+PreviewIsNote = true
+PreviewLit = true
+PreviewHighlighted = true
+
 [node name="Caption" type="Label" parent="Page/TreeRow/Examples/Example61" unique_id=1235452042]
 layout_mode = 2
-text = "Current, normal, hovered, Selected, Dimmed"
+text = "Current, normal, hovered, Selected, Dimmed, a search match, the match the arrow keys reached"
 script = ExtResource("3_label")
 Colour = 10
 
@@ -2385,13 +2406,14 @@ theme_override_constants/separation = 4
 
 [node name="List" parent="Page/TreeRow/Examples/Example62" unique_id=792324070 instance=ExtResource("17_list")]
 layout_mode = 2
-custom_minimum_size = Vector2(220, 140)
+custom_minimum_size = Vector2(220, 160)
 Preview = true
+Searchable = true
 size_flags_horizontal = 0
 
 [node name="Caption" type="Label" parent="Page/TreeRow/Examples/Example62" unique_id=204033190]
 layout_mode = 2
-text = "category_list.tscn with Preview: drag the rows"
+text = "category_list.tscn with Preview and Searchable: drag the rows, or type to search"
 script = ExtResource("3_label")
 Colour = 10
 

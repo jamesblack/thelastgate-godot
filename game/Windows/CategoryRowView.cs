@@ -36,6 +36,7 @@ public partial class CategoryRowView : ProceduralPanel
     private static readonly Vector2[] Collapsed = [new(3.5f, 2.5f), new(6.5f, 5.5f), new(3.5f, 8.5f)];
     private static readonly Vector2[] Opened = [new(1.5f, 4.5f), new(4.5f, 7.5f), new(7.5f, 4.5f)];
 
+    private bool highlighted;
     private bool hoverable = true;
     private bool hovered;
     private string previewText = "";
@@ -68,6 +69,16 @@ public partial class CategoryRowView : ProceduralPanel
         }
     }
 
+    public bool Highlighted
+    {
+        get => highlighted;
+        set
+        {
+            highlighted = value;
+            ShowLight();
+        }
+    }
+
     [Export] public CategoryRowState PreviewState { get; set; }
 
     [Export] public int PreviewDepth { get; set; }
@@ -79,6 +90,10 @@ public partial class CategoryRowView : ProceduralPanel
     [Export] public int PreviewColour { get; set; } = 1;
 
     [Export] public bool PreviewHovered { get; set; }
+
+    [Export] public bool PreviewLit { get; set; }
+
+    [Export] public bool PreviewHighlighted { get; set; }
 
     private LineEdit Field => GetNode<LineEdit>("Cells/Field");
 
@@ -133,7 +148,7 @@ public partial class CategoryRowView : ProceduralPanel
         var dimmed = look.State == CategoryRowState.Dimmed;
         var name = GetNode<HudLabel>("Cells/Name");
         name.ClipText = !ghost;
-        name.Colour = dimmed ? TextColour.Dim : TextColour.Yellow;
+        name.Colour = dimmed ? TextColour.Dim : look.Lit ? TextColour.White : TextColour.Yellow;
         name.Text = look.Text;
         shownHoverText = ghost ? "" : look.HoverText;
         HoverLabel.Text = shownHoverText;
@@ -184,11 +199,12 @@ public partial class CategoryRowView : ProceduralPanel
         }
 
         hovered = PreviewHovered;
+        highlighted = PreviewHighlighted;
         var rgb = NotePalette.Rgb(PreviewColour);
         Color? swatch = PreviewIsNote ? null : Color.Color8((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
         Show(
             new CategoryRow(1, !PreviewIsNote, PreviewDepth, 0, 0),
-            new CategoryRowLook(previewText, swatch, PreviewState),
+            new CategoryRowLook(previewText, swatch, PreviewState, Lit: PreviewLit),
             PreviewExpanded);
     }
 
@@ -201,8 +217,8 @@ public partial class CategoryRowView : ProceduralPanel
     private void ShowLight()
     {
         HoverLabel.Visible = shownHoverText.Length > 0 && hovered && hoverable && !Field.Visible;
-        var ringed = shownState is CategoryRowState.Selected or CategoryRowState.Target or CategoryRowState.Ghost
-            or CategoryRowState.RefusedGhost;
+        var ringed = highlighted || shownState is CategoryRowState.Selected or CategoryRowState.Target
+            or CategoryRowState.Ghost or CategoryRowState.RefusedGhost;
         Profile = ringed ? "G" : "";
         Padding = ringed ? 0 : 1;
         Fill = shownState switch

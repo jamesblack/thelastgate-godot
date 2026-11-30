@@ -167,8 +167,7 @@ public partial class DepotCharactersView : Control
         Status.Visible = text.Length > 0;
     }
 
-    private void ToggleCategory(int categoryId) =>
-        source?.Expand(categoryId, !source.Expanded.Contains(categoryId));
+    private void ToggleCategory(int categoryId) => List.Toggle(categoryId);
 
     private void ChoosePage(int pageId)
     {

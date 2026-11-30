@@ -1,5 +1,6 @@
 using GdUnit4;
 using Godot;
+using TheLastGate.Assets;
 using TheLastGate.Hud;
 using TheLastGate.Map;
 using TheLastGate.Notes;
@@ -265,7 +266,7 @@ public class CategoryListViewTests
     public async Task WhenARowsHeightChanges_TheListRefitsItsRows()
     {
         await ShowNotes();
-        var rows = list.GetNode("Cells/List/Rows");
+        var rows = list.GetNode("Layout/Cells/List/Rows");
         var fitted = rows.GetChildCount();
 
         Row(0).CustomMinimumSize = new Vector2(0, ListSize.Y / 2);
@@ -318,6 +319,240 @@ public class CategoryListViewTests
         prompt.Free();
     }
 
+    [TestCase]
+    public async Task NotSearchable_HidesTheBox()
+    {
+        await ShowNotes();
+
+        AssertThat(SearchBox().Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Searching_ShowsOnlyMatchesAndTheFoldersAboveThem()
+    {
+        AddShopsAndQuests();
+        await ShowSearchableNotes();
+
+        await Type("baker");
+
+        AssertThat(ShownTexts()).IsEqual("Places, Shops, Pin: Baker");
+    }
+
+    [TestCase]
+    public async Task Searching_DrawsMatchesLit_AndPathFoldersNot()
+    {
+        AddShopsAndQuests();
+        await ShowSearchableNotes();
+
+        await Type("baker");
+
+        AssertThat(Name(0).Colour).IsEqual(TextColour.Yellow);
+        AssertThat(Name(2).Colour).IsEqual(TextColour.White);
+    }
+
+    [TestCase]
+    public async Task Searching_DoesNotChangeTheSourcesOpenFolders()
+    {
+        var (places, _, _) = AddShopsAndQuests();
+        await ShowSearchableNotes();
+
+        await Type("baker");
+        list.Toggle(places);
+        await Frame();
+        list.ClearSearch();
+        await Frame();
+
+        AssertThat(window.Editor.ExpandedCategories).IsEmpty();
+        AssertThat(ShownTexts()).IsEqual("Places, Quests");
+    }
+
+    [TestCase]
+    public async Task Toggle_DuringASearch_OpensOnlyForTheSearch()
+    {
+        var (_, _, quests) = AddShopsAndQuests();
+        await ShowSearchableNotes();
+
+        await Type("quest");
+        AssertThat(ShownTexts()).IsEqual("Quests");
+        list.Toggle(quests);
+        await Frame();
+
+        AssertThat(ShownTexts()).IsEqual("Quests, Pin: Armour run");
+        AssertThat(window.Editor.ExpandedCategories).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task ChangingTheSearch_ScrollsBackToTheTop()
+    {
+        var places = notes.AddCategory("Places", 0);
+        for (var number = 0; number < 30; number++)
+        {
+            notes.AddPoint(places, NoteKind.Pin, number, number, $"Camp {number}");
+        }
+
+        await ShowSearchableNotes();
+        await Type("camp");
+        list.ScrollBar.Value = 5;
+        await Frame();
+        AssertThat(list.ScrollBar.Value).IsEqual(5);
+
+        await Type("camp ");
+        await Type("camp 1");
+
+        AssertThat(list.ScrollBar.Value).IsEqual(0);
+    }
+
+    [TestCase]
+    public async Task NoMatches_ShowsNothingMatches()
+    {
+        AddShopsAndQuests();
+        await ShowSearchableNotes();
+
+        await Type("zzz");
+
+        AssertThat(list.GetNode<Control>("%NothingMatches").Visible).IsTrue();
+        AssertThat(Row(0).Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Dragging_IsOffWhileSearching()
+    {
+        AddShopsAndQuests();
+        await ShowSearchableNotes();
+
+        await Type("baker");
+
+        AssertThat(list._GetDragData(Middle(2)).VariantType).IsEqual(Variant.Type.Nil);
+    }
+
+    [TestCase]
+    public async Task HidingTheList_ClearsTheSearch()
+    {
+        AddShopsAndQuests();
+        await ShowSearchableNotes();
+        await Type("baker");
+
+        list.Visible = false;
+        await Frame();
+
+        AssertThat(SearchBox().Text).IsEqual("");
+    }
+
+    [TestCase]
+    public async Task TheSourceChangingDuringASearch_RebuildsTheMatches()
+    {
+        var (_, _, quests) = AddShopsAndQuests();
+        await ShowSearchableNotes();
+        await Type("baker");
+
+        notes.AddPoint(quests, NoteKind.Pin, 5, 5, "Baker's errand");
+        await Frame();
+
+        AssertThat(ShownTexts()).IsEqual("Places, Shops, Pin: Baker, Quests, Pin: Baker's errand");
+    }
+
+    [TestCase]
+    public async Task Down_HighlightsTheNextMatch()
+    {
+        AddShopsAndQuests();
+        await ShowSearchableNotes();
+        await Type("armour");
+        AssertThat(Row(2).Highlighted).IsTrue();
+
+        await Press(Key.Down);
+
+        AssertThat(Row(2).Highlighted).IsFalse();
+        AssertThat(Row(4).Highlighted).IsTrue();
+    }
+
+    [TestCase]
+    public async Task Up_StopsAtTheFirstMatch()
+    {
+        AddShopsAndQuests();
+        await ShowSearchableNotes();
+        await Type("armour");
+
+        await Press(Key.Up);
+
+        AssertThat(Row(2).Highlighted).IsTrue();
+    }
+
+    [TestCase]
+    public async Task Enter_ClicksTheHighlightedMatch()
+    {
+        AddShopsAndQuests();
+        await ShowSearchableNotes();
+        var clicked = new List<int>();
+        list.ItemClicked += clicked.Add;
+        await Type("armour");
+        await Press(Key.Down);
+
+        SearchBox().EmitSignal(LineEdit.SignalName.TextSubmitted, "armour");
+
+        AssertThat(clicked.Select(id => notes.FindNote(id)!.Label)).ContainsExactly("Armour run");
+    }
+
+    [TestCase]
+    public async Task Enter_WithNoMatches_DoesNothing()
+    {
+        AddShopsAndQuests();
+        await ShowSearchableNotes();
+        var clicks = 0;
+        list.ItemClicked += _ => clicks++;
+        list.CategoryClicked += _ => clicks++;
+        await Type("zzz");
+
+        await Press(Key.Down);
+        SearchBox().EmitSignal(LineEdit.SignalName.TextSubmitted, "zzz");
+
+        AssertThat(clicks).IsEqual(0);
+    }
+
+    [TestCase]
+    public async Task Escape_ClearsASearch_ThenGivesUpFocus()
+    {
+        AddShopsAndQuests();
+        await ShowSearchableNotes();
+        SearchBox().GrabFocus();
+        await Type("baker");
+
+        await Press(Key.Escape);
+        AssertThat(SearchBox().Text).IsEqual("");
+        AssertThat(SearchBox().HasFocus()).IsTrue();
+
+        await Press(Key.Escape);
+        AssertThat(SearchBox().HasFocus()).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Enter_KeepsTheBoxTyping()
+    {
+        AddShopsAndQuests();
+        await ShowSearchableNotes();
+        SearchBox().GrabFocus();
+        SearchBox().Edit();
+        await Type("baker");
+
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Enter, Pressed = true });
+        Input.FlushBufferedEvents();
+        await Frame();
+
+        AssertThat(SearchBox().IsEditing()).IsTrue();
+    }
+
+    [TestCase]
+    public async Task Down_WhenTheBoxIsNotTyping_LeavesTheHighlight()
+    {
+        AddShopsAndQuests();
+        await ShowSearchableNotes();
+        await Type("armour");
+        SearchBox().Unedit();
+
+        await Press(Key.Down);
+
+        AssertThat(Row(2).Highlighted).IsTrue();
+    }
+
     private static void Send(InputEventMouse mouse, Vector2 position)
     {
         mouse.Position = position;
@@ -336,13 +571,62 @@ public class CategoryListViewTests
         await Frame();
     }
 
+    private (int Places, int Shops, int Quests) AddShopsAndQuests()
+    {
+        var places = notes.AddCategory("Places", 0);
+        var shops = notes.AddCategory("Shops", 0, places);
+        notes.AddPoint(shops, NoteKind.Pin, 1, 1, "Armourer");
+        notes.AddPoint(shops, NoteKind.Pin, 2, 2, "Baker");
+        var quests = notes.AddCategory("Quests", 0);
+        notes.AddPoint(quests, NoteKind.Pin, 3, 3, "Armour run");
+        return (places, shops, quests);
+    }
+
+    private async Task ShowSearchableNotes()
+    {
+        list.Searchable = true;
+        await ShowNotes();
+    }
+
+    private async Task Type(string text)
+    {
+        SearchBox().GrabFocus();
+        SearchBox().Edit();
+        SearchBox().Text = text;
+        SearchBox().EmitSignal(LineEdit.SignalName.TextChanged, text);
+        await Frame();
+    }
+
+    private async Task Press(Key key)
+    {
+        SearchBox().EmitSignal(Control.SignalName.GuiInput, new InputEventKey { Keycode = key, Pressed = true });
+        await Frame();
+    }
+
+    private LineEdit SearchBox() => list.GetNode<LineEdit>("%Search");
+
+    private HudLabel Name(int index) => Row(index).GetNode<HudLabel>("Cells/Name");
+
+    private string ShownTexts()
+    {
+        var texts = new List<string>();
+        for (var index = 0;
+            list.GetNodeOrNull<CategoryRowView>($"Layout/Cells/List/Rows/Row{index}") is { Visible: true };
+            index++)
+        {
+            texts.Add(RowText(index));
+        }
+
+        return string.Join(", ", texts);
+    }
+
     private async Task ShowFake(FakeSource source)
     {
         list.Show(source);
         await Frame();
     }
 
-    private CategoryRowView Row(int index) => list.GetNode<CategoryRowView>($"Cells/List/Rows/Row{index}");
+    private CategoryRowView Row(int index) => list.GetNode<CategoryRowView>($"Layout/Cells/List/Rows/Row{index}");
 
     private string RowText(int index) => Row(index).GetNode<HudLabel>("Cells/Name").Text;
 
@@ -383,6 +667,8 @@ internal sealed class FakeSource(IReadOnlyList<CategoryRow> rows, IReadOnlyDicti
     public bool CanDrag => true;
 
     public IReadOnlyList<CategoryRow> BuildRows() => rows;
+
+    public IReadOnlyList<CategoryRow> BuildAllRows() => rows;
 
     public CategoryRowLook Look(CategoryRow row) => looks[row.Id];
 

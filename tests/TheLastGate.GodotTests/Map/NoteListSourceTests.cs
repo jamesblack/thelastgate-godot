@@ -23,6 +23,18 @@ public class NoteListSourceTests
     }
 
     [TestCase]
+    public void BuildAllRows_ListsNotesInClosedCategories()
+    {
+        var places = notes.AddCategory("Places", 0);
+        var tavern = notes.AddPoint(places, NoteKind.Pin, 1, 1, "Tavern");
+
+        var rows = new NoteListSource(notes, editor).BuildAllRows();
+
+        AssertThat(rows.Any(row => !row.IsCategory && row.Id == tavern)).IsTrue();
+        AssertThat(editor.ExpandedCategories).IsEmpty();
+    }
+
+    [TestCase]
     public void Build_HidesCollapsedChildren()
     {
         var places = notes.AddCategory("Places", 0);

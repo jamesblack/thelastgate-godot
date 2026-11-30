@@ -115,6 +115,7 @@ grow_vertical = 2
 
 [node name="List" parent="Window/Frame/Layout/Body/Cells/Categories/Column" unique_id=410522634 instance=ExtResource("10_list")]
 unique_name_in_owner = true
+Searchable = true
 layout_mode = 2
 size_flags_vertical = 3
 

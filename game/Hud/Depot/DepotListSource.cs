@@ -18,6 +18,9 @@ public sealed class DepotListSource(DepotLayout layout) : ICategoryListSource
 
     public IReadOnlyList<CategoryRow> BuildRows() => layout.Rows(expandedIds);
 
+    public IReadOnlyList<CategoryRow> BuildAllRows() =>
+        layout.Rows(layout.Categories.Select(category => category.Id).ToHashSet());
+
     public CategoryRowLook Look(CategoryRow row) =>
         row.IsCategory
             ? new CategoryRowLook(layout.CategoryText(row.Id), null, CategoryRowState.Normal)

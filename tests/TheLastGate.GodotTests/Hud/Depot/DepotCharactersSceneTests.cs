@@ -233,6 +233,31 @@ public class DepotCharactersSceneTests
         AssertThat(layoutChanges).IsEqual(1);
     }
 
+    [TestCase]
+    public async Task TheList_HasASearchBox()
+    {
+        await ShowOpen(MainNumber);
+
+        AssertThat(List.GetNode<LineEdit>("%Search").Visible).IsTrue();
+    }
+
+    [TestCase]
+    public async Task ClickingAFolderDuringASearch_LeavesItsRealOpenStateAlone()
+    {
+        await ShowOpen(MainNumber);
+        var search = List.GetNode<LineEdit>("%Search");
+        Type(search, "page 2");
+        await Frame();
+
+        Click(RowIndexOf("Main"), MapButton.Left);
+        await Frame();
+        AssertThat(RowIndexOf("Altchar")).IsEqual(1);
+
+        List.ClearSearch();
+        await Frame();
+        AssertThat(RowIndexOf("Page 2")).IsEqual(2);
+    }
+
     private static void Type(LineEdit field, string text)
     {
         field.Text = text;
@@ -252,7 +277,7 @@ public class DepotCharactersSceneTests
 
     private bool IsRowShown(int index) =>
         index >= List.ScrollBar.Value
-        && index < List.ScrollBar.Value + List.GetNode("Cells/List/Rows").GetChildCount();
+        && index < List.ScrollBar.Value + List.GetNode("Layout/Cells/List/Rows").GetChildCount();
 
     private async Task ShowOpen(int characterNumber)
     {
@@ -261,13 +286,13 @@ public class DepotCharactersSceneTests
         await Frame();
     }
 
-    private CategoryRowView Row(int index) => List.GetNode<CategoryRowView>($"Cells/List/Rows/Row{index}");
+    private CategoryRowView Row(int index) => List.GetNode<CategoryRowView>($"Layout/Cells/List/Rows/Row{index}");
 
     private string RowText(int index) => Row(index).GetNode<HudLabel>("Cells/Name").Text;
 
     private int RowIndexOf(string text)
     {
-        for (var index = 0; List.GetNodeOrNull($"Cells/List/Rows/Row{index}") != null; index++)
+        for (var index = 0; List.GetNodeOrNull($"Layout/Cells/List/Rows/Row{index}") != null; index++)
         {
             if (Row(index).Visible && RowText(index) == text)
             {

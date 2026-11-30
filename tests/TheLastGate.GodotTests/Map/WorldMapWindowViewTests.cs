@@ -37,6 +37,10 @@ public class WorldMapWindowViewTests
     public void FreeTheMap() => view.Free();
 
     [TestCase]
+    public void TheNotesList_HasASearchBox() =>
+        AssertThat(view.GetNode<CategoryListView>("%List").GetNode<LineEdit>("%Search").Visible).IsTrue();
+
+    [TestCase]
     public void ShowPathsInWorldBox_TurnsTheSettingOn()
     {
         view.GetNode<ProceduralCheckBox>("%ShowPathsInWorld").Toggle();

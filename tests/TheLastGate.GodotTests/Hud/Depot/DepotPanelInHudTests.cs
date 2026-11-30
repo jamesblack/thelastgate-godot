@@ -251,13 +251,13 @@ public class DepotPanelInHudTests
 
     private ProceduralPanel DepotTab(int page) => DepotWindow.GetNode<ProceduralPanel>($"%Tabs/Page{page}");
 
-    private CategoryRowView Row(int index) => List.GetNode<CategoryRowView>($"Cells/List/Rows/Row{index}");
+    private CategoryRowView Row(int index) => List.GetNode<CategoryRowView>($"Layout/Cells/List/Rows/Row{index}");
 
     private string RowText(int index) => Row(index).GetNode<HudLabel>("Cells/Name").Text;
 
     private int RowIndexOf(string text, int firstIndex = 0)
     {
-        for (var index = firstIndex; List.GetNodeOrNull($"Cells/List/Rows/Row{index}") != null; index++)
+        for (var index = firstIndex; List.GetNodeOrNull($"Layout/Cells/List/Rows/Row{index}") != null; index++)
         {
             if (Row(index).Visible && RowText(index) == text)
             {

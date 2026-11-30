@@ -7,7 +7,8 @@ public readonly record struct CategoryRowLook(
     string Text,
     Color? Swatch,
     CategoryRowState State,
-    string HoverText = "");
+    string HoverText = "",
+    bool Lit = false);
 
 public interface ICategoryListSource
 {
@@ -20,6 +21,8 @@ public interface ICategoryListSource
     bool CanDrag { get; }
 
     IReadOnlyList<CategoryRow> BuildRows();
+
+    IReadOnlyList<CategoryRow> BuildAllRows();
 
     CategoryRowLook Look(CategoryRow row);
 

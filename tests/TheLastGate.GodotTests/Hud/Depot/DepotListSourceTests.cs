@@ -25,6 +25,15 @@ public class DepotListSourceTests
     }
 
     [TestCase]
+    public void BuildAllRows_ListsPagesInClosedCategories()
+    {
+        var rows = source.BuildAllRows();
+
+        AssertThat(rows.Any(row => !row.IsCategory && row.Id == DepotLayout.PageId(AltNumber, OpenPage))).IsTrue();
+        AssertThat(source.Expanded).IsEmpty();
+    }
+
+    [TestCase]
     public void DepotListSource_APageAwayFromItsCharacterNamesTheOwnerOnHover()
     {
         var page = DepotLayout.PageId(AltNumber, 0);
