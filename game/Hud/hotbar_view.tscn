@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://grlcxtelhnxm"]
 
-[ext_resource type="Script" uid="uid://5h70aly9shzu" path="res://Hud/HotbarView.cs" id="1_view"]
+[ext_resource type="Script" uid="uid://5h70al0ash0u" path="res://Hud/HotbarView.cs" id="1_view"]
 [ext_resource type="Script" uid="uid://b551wij4ne4n5" path="res://Procedural/ProceduralPanel.cs" id="2_panel"]
 [ext_resource type="PackedScene" uid="uid://cuhhrkc0mkyc3" path="res://Hud/hotbar_button.tscn" id="3_button"]
 

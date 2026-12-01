@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://eyoqpja57y8s"]
 
-[ext_resource type="Script" uid="uid://43s9jhjmv5j8" path="res://Hud/QuickStatsView.cs" id="1_view"]
+[ext_resource type="Script" uid="uid://43tajhjmv5j8" path="res://Hud/QuickStatsView.cs" id="1_view"]
 [ext_resource type="Script" uid="uid://b551wij4ne4n5" path="res://Procedural/ProceduralPanel.cs" id="2_panel"]
 [ext_resource type="Script" uid="uid://b34mtc82b8qbi" path="res://Hud/HudLabel.cs" id="3_label"]
 

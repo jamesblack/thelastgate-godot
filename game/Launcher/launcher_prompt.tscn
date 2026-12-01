@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://07n24263pdjd" path="res://Procedural/text_button.tscn" id="1_button"]
 [ext_resource type="Script" uid="uid://b34mtc82b8qbi" path="res://Hud/HudLabel.cs" id="2_label"]
-[ext_resource type="Script" uid="uid://jmhcqhhblsgel" path="res://Launcher/LauncherPrompt.cs" id="3_prompt"]
+[ext_resource type="Script" uid="uid://bvnlkdmsheou2" path="res://Launcher/LauncherPrompt.cs" id="3_prompt"]
 [ext_resource type="Script" uid="uid://b551wij4ne4n5" path="res://Procedural/ProceduralPanel.cs" id="4_panel"]
 
 [node name="LauncherPrompt" type="ColorRect" unique_id=1802904873]

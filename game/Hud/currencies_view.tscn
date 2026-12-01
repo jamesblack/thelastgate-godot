@@ -1,6 +1,6 @@
-[gd_scene format=3 uid="uid://j0999vm8tiv1"]
+[gd_scene format=3 uid="uid://j1bbavm8tiv1"]
 
-[ext_resource type="Script" uid="uid://0ekdszerbce0" path="res://Hud/CurrenciesView.cs" id="1_view"]
+[ext_resource type="Script" uid="uid://0ekds0erbce0" path="res://Hud/CurrenciesView.cs" id="1_view"]
 [ext_resource type="Script" uid="uid://b551wij4ne4n5" path="res://Procedural/ProceduralPanel.cs" id="2_panel"]
 [ext_resource type="Script" uid="uid://b34mtc82b8qbi" path="res://Hud/HudLabel.cs" id="3_label"]
 

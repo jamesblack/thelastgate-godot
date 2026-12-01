@@ -486,6 +486,7 @@ public partial class HudView : Control
         pools.ShowPool("Mana", player.ActiveMana, player.Mana[MaximumSlot]);
         GetNode<CurrenciesView>("%Currencies").Show(player);
         GetNode<MinimapPanelView>("%MinimapPanel").ShowLocation(player.Location);
+        ShowGameClock();
         if (gameSession.TextWindows.AnyOpen || gameSession.WaypointWindow.IsOpen
             || gameSession.SkillTreeWindow.Open != null
             || state.OpenShop != null)
@@ -1522,9 +1523,17 @@ public partial class HudView : Control
         change(ClientSettings);
         ClientSettings.Save();
         ShowQuickStatsLayout();
+        ShowGameClock();
         GetNode<ChatView>("%Chat").Line.EnterToTalk = ClientSettings.EnterToTalk;
         ShowContext();
         ClientSettingsChanged?.Invoke();
+    }
+
+    private void ShowGameClock()
+    {
+        var clock = GetNode<GameClockView>("%GameClock");
+        clock.Visible = ClientSettings?.GameClock ?? true;
+        clock.ShowTime(state?.Clock.Now);
     }
 
     private void ShowQuickStatsLayout() =>

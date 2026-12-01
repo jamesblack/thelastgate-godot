@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://gnrt5ug31fqn"]
 
-[ext_resource type="Script" uid="uid://h9w9nkllorhj" path="res://Planner/PlannerValueRow.cs" id="1_row"]
+[ext_resource type="Script" uid="uid://iaxankllorhj" path="res://Planner/PlannerValueRow.cs" id="1_row"]
 [ext_resource type="Script" uid="uid://b34mtc82b8qbi" path="res://Hud/HudLabel.cs" id="2_label"]
 
 [node name="PlannerValueRow" type="Container" unique_id=1170431254]

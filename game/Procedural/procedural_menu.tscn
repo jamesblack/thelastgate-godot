@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://tmxisnkka8wu"]
 
-[ext_resource type="Script" uid="uid://10l02ylcqzu9" path="res://Procedural/ProceduralMenu.cs" id="1_menu"]
+[ext_resource type="Script" uid="uid://10l02ylcq0va" path="res://Procedural/ProceduralMenu.cs" id="1_menu"]
 [ext_resource type="Script" uid="uid://b551wij4ne4n5" path="res://Procedural/ProceduralPanel.cs" id="2_panel"]
 
 [node name="Menu" type="Control" unique_id=449769792]

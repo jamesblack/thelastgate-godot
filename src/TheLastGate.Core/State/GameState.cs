@@ -1,5 +1,6 @@
 using System;
 using TheLastGate.Buffs;
+using TheLastGate.Clock;
 using TheLastGate.Items;
 using TheLastGate.Net;
 
@@ -26,6 +27,7 @@ public sealed class GameState
     public CharacterNames Names { get; } = new();
     public ItemLooks ItemLooks { get; }
     public BuffWatch BuffWatch { get; }
+    public GameClock Clock { get; } = new();
     public ShopRefresh ShopRefresh { get; } = new();
     public NameRequests NameRequests { get; } = new();
     public TickReports TickReports { get; } = new();

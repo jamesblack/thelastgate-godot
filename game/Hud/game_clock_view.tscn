@@ -1,0 +1,73 @@
+[gd_scene format=3 uid="uid://omfycjhr66y4"]
+
+[ext_resource type="Script" uid="uid://q427kf8hn8gw" path="res://Hud/GameClockView.cs" id="1_view"]
+[ext_resource type="Script" uid="uid://b551wij4ne4n5" path="res://Procedural/ProceduralPanel.cs" id="2_panel"]
+[ext_resource type="Script" uid="uid://b34mtc82b8qbi" path="res://Hud/HudLabel.cs" id="3_label"]
+[ext_resource type="Script" uid="uid://bsuu4hjc2626f" path="res://Hud/ClickArea.cs" id="4_click"]
+
+[node name="GameClockView" type="Control" unique_id=1925148094]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 152.0
+offset_bottom = 49.0
+mouse_filter = 2
+script = ExtResource("1_view")
+
+[node name="Frame" type="Container" parent="." unique_id=693006550]
+layout_mode = 0
+offset_right = 152.0
+offset_bottom = 49.0
+mouse_filter = 2
+script = ExtResource("2_panel")
+Profile = "GB"
+
+[node name="Cell" type="Container" parent="Frame" unique_id=1969856579]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_panel")
+Fill = 2
+Profile = "G"
+
+[node name="Margin" type="MarginContainer" parent="Frame/Cell" unique_id=1451890368]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="Rows" type="VBoxContainer" parent="Frame/Cell/Margin" unique_id=885740422]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="TimeText" type="Label" parent="Frame/Cell/Margin/Rows" unique_id=1515288916]
+unique_name_in_owner = true
+layout_mode = 2
+text = "14:05 Day 3, Month 2"
+horizontal_alignment = 1
+clip_text = true
+script = ExtResource("3_label")
+
+[node name="MoonArea" type="Control" parent="Frame/Cell/Margin/Rows" unique_id=1443740797]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+script = ExtResource("4_click")
+StyledTooltip = true
+
+[node name="MoonText" type="Label" parent="Frame/Cell/Margin/Rows/MoonArea" unique_id=402143935]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+text = "Full moon in 12 days"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3_label")

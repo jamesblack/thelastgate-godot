@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://r4qt8xehkhbh"]
 
-[ext_resource type="Script" uid="uid://jmeozf37vhtz" path="res://Hud/MoneyButtonsView.cs" id="1_view"]
+[ext_resource type="Script" uid="uid://jmeo0f37vht0" path="res://Hud/MoneyButtonsView.cs" id="1_view"]
 [ext_resource type="Script" uid="uid://b551wij4ne4n5" path="res://Procedural/ProceduralPanel.cs" id="2_panel"]
 [ext_resource type="Script" uid="uid://6buv0wcp8hh8" path="res://Hud/MoneyButton.cs" id="3_money"]
 [ext_resource type="Script" uid="uid://bsuu4hjc2626f" path="res://Hud/ClickArea.cs" id="4_click"]

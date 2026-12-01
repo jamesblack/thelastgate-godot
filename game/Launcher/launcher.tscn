@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://d67a2myk3bsw" path="res://Launcher/LauncherScreen.cs" id="2_script"]
 [ext_resource type="PackedScene" uid="uid://cmqqt3xuysrn" path="res://Launcher/update_window.tscn" id="3_update_window"]
 [ext_resource type="PackedScene" uid="uid://fddmjvlfoiaa" path="res://Launcher/update_status.tscn" id="4_update_status"]
-[ext_resource type="PackedScene" uid="uid://da79wvuny6ya" path="res://Launcher/rollback_window.tscn" id="5_rollback_window"]
+[ext_resource type="PackedScene" uid="uid://da8awvuny6ya" path="res://Launcher/rollback_window.tscn" id="5_rollback_window"]
 [ext_resource type="Script" uid="uid://b551wij4ne4n5" path="res://Procedural/ProceduralPanel.cs" id="6_panel"]
 [ext_resource type="Script" uid="uid://b34mtc82b8qbi" path="res://Hud/HudLabel.cs" id="7_label"]
 [ext_resource type="PackedScene" uid="uid://07n24263pdjd" path="res://Procedural/text_button.tscn" id="8_button"]

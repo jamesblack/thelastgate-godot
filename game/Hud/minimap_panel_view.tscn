@@ -1,6 +1,6 @@
-[gd_scene format=3 uid="uid://1zy0xoicjp05"]
+[gd_scene format=3 uid="uid://10y0xoicjp05"]
 
-[ext_resource type="Script" uid="uid://x7s2rqiu31zn" path="res://Hud/MinimapPanelView.cs" id="1_view"]
+[ext_resource type="Script" uid="uid://x7s2rqiu310n" path="res://Hud/MinimapPanelView.cs" id="1_view"]
 [ext_resource type="Script" uid="uid://b551wij4ne4n5" path="res://Procedural/ProceduralPanel.cs" id="2_panel"]
 [ext_resource type="Script" uid="uid://b34mtc82b8qbi" path="res://Hud/HudLabel.cs" id="3_label"]
 [ext_resource type="Script" uid="uid://bsuu4hjc2626f" path="res://Hud/ClickArea.cs" id="4_click"]

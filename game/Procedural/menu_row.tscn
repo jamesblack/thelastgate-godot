@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://chz9jog1ynzy"]
+[gd_scene format=3 uid="uid://ch1ajog1yn0y"]
 
 [ext_resource type="Script" uid="uid://b551wij4ne4n5" path="res://Procedural/ProceduralPanel.cs" id="1_panel"]
 [ext_resource type="Script" uid="uid://b34mtc82b8qbi" path="res://Hud/HudLabel.cs" id="2_label"]

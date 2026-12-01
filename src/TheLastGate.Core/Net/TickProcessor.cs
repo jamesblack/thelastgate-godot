@@ -84,7 +84,8 @@ public sealed class TickProcessor(GameState state)
                         state.Chat,
                         command,
                         command[0] - (byte)ServerCommand.Log0,
-                        line => state.BuffWatch.Capture(line) || state.ItemLooks.Offer(line));
+                        line => state.BuffWatch.Capture(line) || state.Clock.Capture(line)
+                            || state.ItemLooks.Offer(line));
                     break;
                 case >= ServerCommand.MessageOfTheDay0 and <= ServerCommand.MessageOfTheDay3:
                     LogCommands.Apply(
@@ -126,6 +127,7 @@ public sealed class TickProcessor(GameState state)
                     // The server only sends Tick when a login starts the tick stream.
                     state.ItemLooks.Reset();
                     state.BuffWatch.Reset();
+                    state.Clock.Reset();
                     break;
                 default:
                     throw new UnreachableException();
@@ -134,6 +136,7 @@ public sealed class TickProcessor(GameState state)
 
         state.ItemLooks.EndOfTick();
         state.BuffWatch.EndOfTick();
+        state.Clock.EndOfTick();
         state.WatchViewCentre();
         state.NameRequests.EndOfTick(state.Map, state.Names);
         // Before the shop refresh: the end of a paused tick can close the shop, and a closed shop isn't refreshed.

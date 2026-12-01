@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://da79wvuny6ya"]
+[gd_scene format=3 uid="uid://da8awvuny6ya"]
 
 [ext_resource type="Script" uid="uid://bu6fsraki1xp" path="res://Launcher/RollbackWindowView.cs" id="1_view"]
 [ext_resource type="Script" uid="uid://b551wij4ne4n5" path="res://Procedural/ProceduralPanel.cs" id="2_panel"]

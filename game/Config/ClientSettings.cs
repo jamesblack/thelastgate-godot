@@ -77,6 +77,7 @@ public sealed class ClientSettings
         StubbornUse = file.GetValue(GeneralSection, "stubborn_use", false).AsBool();
         DivinerCard = file.GetValue(GeneralSection, "diviner_card", false).AsBool();
         DepotCharacterList = file.GetValue(GeneralSection, "depot_character_list", false).AsBool();
+        GameClock = file.GetValue(GeneralSection, "game_clock", true).AsBool();
         LoadKeyBindings(file);
         CursorScale = Math.Clamp(
             file.GetValue(DisplaySection, "cursor_scale", DefaultCursorScale).AsSingle(),
@@ -120,6 +121,7 @@ public sealed class ClientSettings
     public bool StubbornUse { get; set; }
     public bool DivinerCard { get; set; }
     public bool DepotCharacterList { get; set; }
+    public bool GameClock { get; set; }
     public float CursorScale { get; set; }
     public float ScreenGamma { get; set; }
     public float WorldGamma { get; set; }
@@ -146,6 +148,7 @@ public sealed class ClientSettings
             GeneralOption.StubbornUse => StubbornUse,
             GeneralOption.DivinerCard => DivinerCard,
             GeneralOption.DepotCharacterList => DepotCharacterList,
+            GeneralOption.GameClock => GameClock,
             _ => throw new UnreachableException(),
         };
         set
@@ -193,6 +196,9 @@ public sealed class ClientSettings
                     break;
                 case GeneralOption.DepotCharacterList:
                     DepotCharacterList = value;
+                    break;
+                case GeneralOption.GameClock:
+                    GameClock = value;
                     break;
                 default:
                     throw new UnreachableException();
@@ -296,6 +302,7 @@ public sealed class ClientSettings
         file.SetValue(GeneralSection, "stubborn_use", StubbornUse);
         file.SetValue(GeneralSection, "diviner_card", DivinerCard);
         file.SetValue(GeneralSection, "depot_character_list", DepotCharacterList);
+        file.SetValue(GeneralSection, "game_clock", GameClock);
         file.SetValue(
             LauncherSection,
             "character_names",

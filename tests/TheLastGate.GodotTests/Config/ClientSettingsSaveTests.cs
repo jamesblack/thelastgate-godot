@@ -34,6 +34,21 @@ public class ClientSettingsSaveTests
 
     [TestCase(true)]
     [TestCase(false)]
+    public void TheGameClock_IsSavedAsGameClockInGeneral(bool isOn)
+    {
+        var settings = ClientSettings.Load();
+        settings[GeneralOption.GameClock] = isOn;
+
+        settings.Save();
+        var file = new ConfigFile();
+        file.Load(SettingsPath);
+
+        AssertThat(file.GetValue("general", "game_clock", !isOn).AsBool()).IsEqual(isOn);
+        AssertThat(ClientSettings.Load().GameClock).IsEqual(isOn);
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
     public void TheDepotCharacterList_IsSavedAsDepotCharacterListInGeneral(bool isOn)
     {
         var settings = ClientSettings.Load();

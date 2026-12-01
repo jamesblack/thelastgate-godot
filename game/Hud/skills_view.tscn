@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://6ztv9f07dy6o"]
+[gd_scene format=3 uid="uid://60twaf07dy6o"]
 
 [ext_resource type="Script" uid="uid://bormpdkr4joe5" path="res://Hud/SkillList.cs" id="1_view"]
 [ext_resource type="Script" uid="uid://b551wij4ne4n5" path="res://Procedural/ProceduralPanel.cs" id="2_panel"]

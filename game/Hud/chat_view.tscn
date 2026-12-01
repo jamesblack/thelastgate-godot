@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://wfro4shjd03r"]
 
-[ext_resource type="Script" uid="uid://52mbmzrqjads" path="res://Hud/ChatView.cs" id="1_view"]
+[ext_resource type="Script" uid="uid://52mbm0rqjads" path="res://Hud/ChatView.cs" id="1_view"]
 [ext_resource type="Script" uid="uid://b551wij4ne4n5" path="res://Procedural/ProceduralPanel.cs" id="2_panel"]
 [ext_resource type="Script" uid="uid://dcauyrtk0yhkq" path="res://Hud/ChatLog.cs" id="3_chatlog"]
 [ext_resource type="Script" uid="uid://br01fdchbbgdf" path="res://Hud/ChatLine.cs" id="19_chatline"]

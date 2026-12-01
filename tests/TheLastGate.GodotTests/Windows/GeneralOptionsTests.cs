@@ -17,6 +17,7 @@ public class GeneralOptionsTests
                 (GeneralOption.SkillPlanner, OptionSection.Informational),
                 (GeneralOption.ItemTooltips, OptionSection.Informational),
                 (GeneralOption.ItemTooltipsAlways, OptionSection.Informational),
+                (GeneralOption.GameClock, OptionSection.Informational),
                 (GeneralOption.AdaptivePacing, OptionSection.Networking),
                 (GeneralOption.GlideMovement, OptionSection.Networking),
                 (GeneralOption.PickTileDrawnUnderMouse, OptionSection.Networking),
@@ -51,6 +52,7 @@ public class GeneralOptionsTests
         GeneralOption.ItemTooltipsAlways,
         "Always show tooltips on hover. When off, hold the Item Tooltip hotkey to show them.",
         true)]
+    [TestCase(GeneralOption.GameClock, "Show the game time and moon beside the minimap.", true)]
     public void Rows_UseTheCurrentClientsWordsAndDefaults(GeneralOption option, string label, bool isOn)
     {
         var row = GeneralOptions.Rows.Single(row => row.Option == option);

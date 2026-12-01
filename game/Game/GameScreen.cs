@@ -195,6 +195,7 @@ public partial class GameScreen : Control
         soundEffects.Volume = settings.SoundVolume;
         CursorShapes.Register(settings.CursorScale);
         gameState.ItemLooks.Enabled = settings.ItemTooltips;
+        gameState.Clock.Enabled = settings.GameClock;
         gameSession.UseQueue.Enabled = settings.UseQueue;
         gameSession.StubbornUse.Enabled = settings.StubbornUse;
         gameSession.DivinerCard.Enabled = settings.DivinerCard;
@@ -345,6 +346,15 @@ public partial class GameScreen : Control
                 sendBuffWatch(packet);
             }
         };
+        var sendClock = Counted("GameClock", connection.SendCommand);
+        gameState.Clock.Say = text =>
+        {
+            foreach (var packet in ChatPackets.Say(text))
+            {
+                sendClock(packet);
+            }
+        };
+        gameState.Clock.Enabled = clientSettings.GameClock;
         screenGamma = new ScreenGammaLayer();
         AddChild(screenGamma);
         screenGamma.ShowGamma(clientSettings.ScreenGamma);

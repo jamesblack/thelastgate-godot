@@ -9,29 +9,35 @@
 [ext_resource type="PackedScene" uid="uid://c43vvk1g7qgns" path="res://Hud/TextWindow/text_windows.tscn" id="20_textwindows"]
 [ext_resource type="PackedScene" uid="uid://cv82ogaee8q8m" path="res://Hud/Shop/shop_window.tscn" id="21_shopwindow"]
 [ext_resource type="PackedScene" uid="uid://cikoega2qm5yf" path="res://Hud/Depot/depot_window.tscn" id="22_depotwindow"]
-[ext_resource type="PackedScene" uid="uid://dlh5ylohmbp7" path="res://Hud/Depot/depot_characters.tscn" id="47_depotcharacters"]
 [ext_resource type="PackedScene" uid="uid://bkd1i4cug6ojj" path="res://Hud/Smith/smith_window.tscn" id="23_smithwindow"]
 [ext_resource type="PackedScene" uid="uid://c4nhp1yrm7a4i" path="res://Hud/Waypoints/waypoint_window.tscn" id="24_waypointwindow"]
 [ext_resource type="PackedScene" uid="uid://dunfj2uaq4jcb" path="res://Hud/SkillTree/skill_tree_window.tscn" id="25_skilltreewindow"]
 [ext_resource type="PackedScene" uid="uid://datd803sos88d" path="res://Hud/options_window.tscn" id="26_optionswindow"]
 [ext_resource type="Theme" uid="uid://qvtq3w8cek7e" path="res://themes/HudTextTheme.tres" id="29_hudtext"]
-[ext_resource type="PackedScene" uid="uid://j0999vm8tiv1" path="res://Hud/currencies_view.tscn" id="30_currencies"]
+[ext_resource type="PackedScene" uid="uid://j1bbavm8tiv1" path="res://Hud/currencies_view.tscn" id="30_currencies"]
 [ext_resource type="PackedScene" uid="uid://r4qt8xehkhbh" path="res://Hud/money_buttons_view.tscn" id="31_moneybuttons"]
 [ext_resource type="PackedScene" uid="uid://rj81hj3q46k7" path="res://Hud/attributes_view.tscn" id="32_attributes"]
-[ext_resource type="PackedScene" uid="uid://6ztv9f07dy6o" path="res://Hud/skills_view.tscn" id="33_skills"]
+[ext_resource type="PackedScene" uid="uid://60twaf07dy6o" path="res://Hud/skills_view.tscn" id="33_skills"]
 [ext_resource type="PackedScene" uid="uid://6ukwdbkpxs1e" path="res://Hud/pools_view.tscn" id="34_pools"]
-[ext_resource type="PackedScene" uid="uid://i5knzr06xziq" path="res://Hud/stat_mode_buttons_view.tscn" id="35_statmode"]
-[ext_resource type="PackedScene" uid="uid://6h24btz5j98e" path="res://Hud/equipment_view.tscn" id="36_equipment"]
-[ext_resource type="PackedScene" uid="uid://4unwt7gudbfz" path="res://Hud/character_view.tscn" id="37_character"]
+[ext_resource type="PackedScene" uid="uid://i5kn0r06x0iq" path="res://Hud/stat_mode_buttons_view.tscn" id="35_statmode"]
+[ext_resource type="PackedScene" uid="uid://6h24bt05ka8e" path="res://Hud/equipment_view.tscn" id="36_equipment"]
+[ext_resource type="PackedScene" uid="uid://4unwt7gudbf0" path="res://Hud/character_view.tscn" id="37_character"]
 [ext_resource type="PackedScene" uid="uid://wfro4shjd03r" path="res://Hud/chat_view.tscn" id="38_chat"]
 [ext_resource type="PackedScene" uid="uid://eyoqpja57y8s" path="res://Hud/quick_stats_view.tscn" id="39_quickstats"]
 [ext_resource type="PackedScene" uid="uid://grlcxtelhnxm" path="res://Hud/hotbar_view.tscn" id="40_hotbar"]
 [ext_resource type="PackedScene" uid="uid://m11m2annc6gs" path="res://Hud/quick_options_view.tscn" id="41_options"]
-[ext_resource type="PackedScene" uid="uid://1zy0xoicjp05" path="res://Hud/minimap_panel_view.tscn" id="42_minimap"]
+[ext_resource type="PackedScene" uid="uid://10y0xoicjp05" path="res://Hud/minimap_panel_view.tscn" id="42_minimap"]
 [ext_resource type="Script" uid="uid://b551wij4ne4n5" path="res://Procedural/ProceduralPanel.cs" id="43_panel"]
-[ext_resource type="Script" uid="uid://37x1mum2k45v" path="res://Hud/DiamondTile.cs" id="46_tile"]
 [ext_resource type="Texture2D" uid="uid://cwxqrsk68j4ha" path="res://Hud/skill_tree_icon.png" id="44_treeicon"]
 [ext_resource type="Texture2D" uid="uid://3q3lxa3wlthx" path="res://Hud/compass.png" id="45_compass"]
+[ext_resource type="Script" uid="uid://37x1mum2k45v" path="res://Hud/DiamondTile.cs" id="46_tile"]
+[ext_resource type="PackedScene" uid="uid://omfycjhr66y4" path="res://Hud/game_clock_view.tscn" id="47_clock"]
+[ext_resource type="PackedScene" uid="uid://dlh5ylohmbp7" path="res://Hud/Depot/depot_characters.tscn" id="47_depotcharacters"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ffhql"]
+
+[sub_resource type="Theme" id="Theme_rda4a"]
+TooltipPanel/styles/panel = SubResource("StyleBoxEmpty_ffhql")
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hotbar_menu"]
 content_margin_left = 8.0
@@ -63,10 +69,10 @@ Hole = Rect2(0, 104, 1280, 687)
 
 [node name="Compass" type="TextureRect" parent="." unique_id=2008325884]
 layout_mode = 0
-offset_left = 168.0
-offset_top = 649.0
-offset_right = 220.0
-offset_bottom = 677.0
+offset_left = 14.0
+offset_top = 523.0
+offset_right = 66.0
+offset_bottom = 551.0
 mouse_filter = 2
 texture = ExtResource("45_compass")
 
@@ -108,7 +114,6 @@ offset_left = 271.0
 offset_top = 264.0
 offset_right = 315.0
 offset_bottom = 285.0
-mouse_filter = 1
 script = ExtResource("46_tile")
 Shape = 3
 Profile = "G"
@@ -120,7 +125,6 @@ offset_left = 965.0
 offset_top = 264.0
 offset_right = 1009.0
 offset_bottom = 285.0
-mouse_filter = 1
 script = ExtResource("46_tile")
 Shape = 3
 Profile = "G"
@@ -132,7 +136,6 @@ offset_left = 271.0
 offset_top = 610.0
 offset_right = 315.0
 offset_bottom = 631.0
-mouse_filter = 1
 script = ExtResource("46_tile")
 Shape = 3
 Profile = "G"
@@ -144,7 +147,6 @@ offset_left = 965.0
 offset_top = 610.0
 offset_right = 1009.0
 offset_bottom = 631.0
-mouse_filter = 1
 script = ExtResource("46_tile")
 Shape = 3
 Profile = "G"
@@ -166,9 +168,17 @@ offset_top = 565.0
 offset_right = 155.0
 offset_bottom = 713.0
 
-[node name="TreeButton" type="Control" parent="." unique_id=484884030]
+[node name="GameClock" parent="." unique_id=1286450173 instance=ExtResource("47_clock")]
 unique_name_in_owner = true
 layout_mode = 0
+offset_left = 137.0
+offset_top = 664.0
+offset_right = 289.0
+offset_bottom = 713.0
+
+[node name="TreeButton" type="Control" parent="." unique_id=484884030]
+unique_name_in_owner = true
+anchors_preset = 0
 offset_left = 339.0
 offset_top = 179.0
 offset_right = 371.0
@@ -336,7 +346,9 @@ offset_bottom = 600.0
 
 [node name="HeldItem" parent="." unique_id=1093361542 instance=ExtResource("7_itemslot")]
 unique_name_in_owner = true
+layout_mode = 0
 mouse_filter = 2
+theme = SubResource("Theme_rda4a")
 
 [node name="OptionsWindow" parent="." unique_id=1247369675 instance=ExtResource("26_optionswindow")]
 unique_name_in_owner = true
