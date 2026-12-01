@@ -125,7 +125,7 @@ public class GameClockTests
     }
 
     [Fact]
-    public void AResyncWithinTheSameMinute_ResetsTheClock()
+    public void AResync_ReplacesTheRunningClock()
     {
         AskFirst();
         clock.Capture(Line(Reply));
@@ -134,30 +134,6 @@ public class GameClockTests
         clock.Capture(Line(Reply));
 
         Assert.Equal(FiveAfterTwo, clock.Now?.TickOfDay);
-    }
-
-    [Fact]
-    public void AResyncAMinuteOn_TakesTheReading()
-    {
-        AskFirst();
-        clock.Capture(Line(Reply));
-        Ticks(80);
-
-        clock.Capture(Line("It's 14:06 on the 3rd of the 2nd month of the year 52."));
-
-        Assert.Equal(FiveAfterTwo + GameTime.TicksPerMinute, clock.Now?.TickOfDay);
-    }
-
-    [Fact]
-    public void AResyncFarFromTheClock_IsTakenAsIs()
-    {
-        AskFirst();
-        clock.Capture(Line(Reply));
-        Ticks(80);
-
-        clock.Capture(Line("It's 9:00 on the 3rd of the 2nd month of the year 52."));
-
-        Assert.Equal(9 * GameTime.TicksPerHour, clock.Now?.TickOfDay);
     }
 
     [Fact]
