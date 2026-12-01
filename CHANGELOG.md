@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.7.0](https://github.com/jamesblack/thelastgate-godot/compare/v1.6.0...v1.7.0) (2026-12-01)
+
+
+### Features
+
+* **display:** add Volter Goldfish to the font choices ([6b32f02](https://github.com/jamesblack/thelastgate-godot/commit/6b32f02e2b328dcf8c6934c15eda8367e6ba331a))
+* **display:** open the game at the size it was closed at, maximised if it was ([641a167](https://github.com/jamesblack/thelastgate-godot/commit/641a16787aaf91f1b6c791c9cd76391b8b5cec86))
+* **hud:** move the compass to the corner above the minimap ([56953b2](https://github.com/jamesblack/thelastgate-godot/commit/56953b22a2e9d962dd721760f5ca2065b496b531))
+* **hud:** show the game time and moon beside the minimap, with a real-time countdown to the next full or new moon ([56953b2](https://github.com/jamesblack/thelastgate-godot/commit/56953b22a2e9d962dd721760f5ca2065b496b531))
+* **items:** trash an inventory item or a whole stack by holding Ctrl+Shift+Alt, a key you can rebind ([7803948](https://github.com/jamesblack/thelastgate-godot/commit/78039485e1bd534f7a5a247bee1ae2143774d5bd))
+* **options:** turn the game clock off under General &gt; Informational ([56953b2](https://github.com/jamesblack/thelastgate-godot/commit/56953b22a2e9d962dd721760f5ca2065b496b531))
+* **windows:** keep separate macro lines for each character, with the keys shared by all of them ([c1c89bb](https://github.com/jamesblack/thelastgate-godot/commit/c1c89bb64502884e93c8c3fec661e2a3d34c4eca))
+* **windows:** search depot pages and map notes by name ([09f9cac](https://github.com/jamesblack/thelastgate-godot/commit/09f9cac8a67edea23a06d2d4d2305630ec32af50))
+* **windows:** type chat lines on a new Macros tab and send each one with its own key ([c1c89bb](https://github.com/jamesblack/thelastgate-godot/commit/c1c89bb64502884e93c8c3fec661e2a3d34c4eca))
+
+
+### Bug Fixes
+
+* **items:** wait for late look replies after a timeout so tooltips don't shift onto the next slot ([495cea5](https://github.com/jamesblack/thelastgate-godot/commit/495cea50d6c3234f2735bde9ab2fd1a2dbc3a0d4))
+* **windows:** close the gap at an open tab's corners where its border meets the page ([0673cc9](https://github.com/jamesblack/thelastgate-godot/commit/0673cc978eea67ee823ee77d1cbecd711716d3d3))
+* **windows:** stop settings rows staying highlighted after the pointer leaves them ([1306718](https://github.com/jamesblack/thelastgate-godot/commit/1306718d89c2fe1eb5ce24dfd1053a7377c13ff0))
+* **world:** stop paths showing on tiles too dark to see ([5e61b55](https://github.com/jamesblack/thelastgate-godot/commit/5e61b5550221fb25cf39cc1dba9817faf2a8bd9d))
+* **world:** stop the view jumping back and forth while spectating with smooth movement on ([cce2717](https://github.com/jamesblack/thelastgate-godot/commit/cce2717d4c5b65380c6278f5b2f6a834a03aee0f))
+
 ## [1.6.0](https://github.com/jamesblack/thelastgate-godot/compare/v1.5.0...v1.6.0) (2026-11-28)
 
 
