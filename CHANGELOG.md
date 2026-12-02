@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1](https://github.com/jamesblack/thelastgate-godot/compare/v1.7.0...v1.7.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **windows:** show the right names and ranges for the gamma, volume and cursor size sliders ([f246a31](https://github.com/jamesblack/thelastgate-godot/commit/f246a31f71b265dcde7af693a7f645049d65460b))
+
 ## [1.7.0](https://github.com/jamesblack/thelastgate-godot/compare/v1.6.0...v1.7.0) (2026-12-01)
 
 
