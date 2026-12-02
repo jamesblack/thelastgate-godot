@@ -36,6 +36,8 @@ public partial class ItemSlotView : ClickArea, IHudContextUser
 
     public Func<ItemTooltipRequest?>? TooltipRequest { get; set; }
 
+    public int ShownSprite { get; private set; }
+
     public void ShowContext(HudContext context) => fonts = context.Fonts;
 
     public override string _GetTooltip(Vector2 atPosition) => TooltipRequest?.Invoke() != null ? "item" : "";
@@ -62,6 +64,7 @@ public partial class ItemSlotView : ClickArea, IHudContextUser
 
     public void Show(ItemSlot item, IReadOnlyList<ItemOverlay> overlays, bool blocked)
     {
+        ShownSprite = item.Sprite;
         GetNode<ArchiveSprite>("Highlighted/Item").SpriteNumber = item.Sprite;
         var overlayNodes = GetNode<Control>("Highlighted/Overlays");
         while (overlayNodes.GetChildCount() < overlays.Count)
