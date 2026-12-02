@@ -22,11 +22,23 @@ public partial class SettingsRow : ProceduralPanel
     private readonly ProceduralLine treeLine = new() { Name = "TreeLine", Profile = "G", Width = 1, Visible = false };
     private bool hovered;
 
+    private string label = "";
     private bool ruleAbove;
     private bool selected;
     private SettingsTree tree;
 
     [Export] public bool Toggles { get; set; }
+
+    [Export]
+    public string Label
+    {
+        get => label;
+        set
+        {
+            label = value;
+            ShowLabel();
+        }
+    }
 
     [Export]
     public bool RuleAbove
@@ -82,6 +94,7 @@ public partial class SettingsRow : ProceduralPanel
         rule.Modulate = Colors.White with { A = RuleAlpha };
         AddChild(rule);
         AddChild(treeLine);
+        ShowLabel();
         Resized += DrawLines;
         DrawLines();
         if (Engine.IsEditorHint())
@@ -111,6 +124,16 @@ public partial class SettingsRow : ProceduralPanel
         {
             GetNode<ProceduralCheckBox>("Line/Box").Toggle();
             AcceptEvent();
+        }
+    }
+
+    // A row's own scene sets the root's properties before its children exist, and an instance's after. An empty label
+    // leaves the text alone, for rows whose text is set in their own scene or by code.
+    private void ShowLabel()
+    {
+        if (label != "" && GetNodeOrNull<Label>("Line/Text") is { } text)
+        {
+            text.Text = label;
         }
     }
 

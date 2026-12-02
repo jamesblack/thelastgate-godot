@@ -7,7 +7,8 @@
 [ext_resource type="PackedScene" uid="uid://07n24263pdjd" path="res://Procedural/text_button.tscn" id="5_button"]
 
 [node name="KeybindRow" type="Container" unique_id=1394817265]
-mouse_filter = 1
+offset_right = 400.0
+offset_bottom = 25.0
 script = ExtResource("1_row")
 Fill = 2
 Padding = 2
@@ -20,7 +21,6 @@ theme_override_constants/separation = 6
 [node name="Text" type="Label" parent="Line" unique_id=807316594]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
 text = "Toggle Health Bars"
 autowrap_mode = 3
 script = ExtResource("2_label")
@@ -28,7 +28,6 @@ script = ExtResource("2_label")
 [node name="Warning" type="Label" parent="Line" unique_id=1877405213]
 visible = false
 layout_mode = 2
-size_flags_vertical = 4
 mouse_filter = 1
 text = "!"
 script = ExtResource("3_warning")

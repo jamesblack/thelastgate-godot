@@ -169,25 +169,14 @@ theme_override_constants/separation = 5
 [node name="SoundRow" parent="Window/Frame/Layout/Body/Pages/Page/Audio/SoundRows" unique_id=2125297121 instance=ExtResource("8_option")]
 unique_name_in_owner = true
 layout_mode = 2
-
-[node name="Text" parent="Window/Frame/Layout/Body/Pages/Page/Audio/SoundRows/SoundRow/Line" unique_id=1371678363]
-text = "Audio Enabled?"
+Label = "Audio Enabled?"
 
 [node name="VolumeRow" parent="Window/Frame/Layout/Body/Pages/Page/Audio/SoundRows" unique_id=1160044083 instance=ExtResource("9_slider")]
 unique_name_in_owner = true
 layout_mode = 2
-
-[node name="Text" parent="Window/Frame/Layout/Body/Pages/Page/Audio/SoundRows/VolumeRow/Line" unique_id=1060625129]
-text = "Audio Volume"
-
-[node name="Slider" parent="Window/Frame/Layout/Body/Pages/Page/Audio/SoundRows/VolumeRow/Line" unique_id=1872667870]
-max_value = 10.0
-step = 1.0
-value = 10.0
-rounded = true
-
-[node name="Value" parent="Window/Frame/Layout/Body/Pages/Page/Audio/SoundRows/VolumeRow/Line" unique_id=386368243]
-text = "10"
+MaxValue = 10.0
+Step = 1.0
+Label = "Audio Volume"
 
 [node name="Keybinds" type="ScrollContainer" parent="Window/Frame/Layout/Body/Pages/Page" unique_id=374752454]
 layout_mode = 2
@@ -261,34 +250,18 @@ theme_override_constants/separation = 5
 [node name="ScreenGammaRow" parent="Window/Frame/Layout/Body/Pages/Page/Display/Room/Rows/GammaRows" unique_id=1941376381 instance=ExtResource("9_slider")]
 unique_name_in_owner = true
 layout_mode = 2
-
-[node name="Text" parent="Window/Frame/Layout/Body/Pages/Page/Display/Room/Rows/GammaRows/ScreenGammaRow/Line" unique_id=1400440255]
-text = "Screen Gamma"
-
-[node name="Slider" parent="Window/Frame/Layout/Body/Pages/Page/Display/Room/Rows/GammaRows/ScreenGammaRow/Line" unique_id=559710204]
-min_value = 1.0
-max_value = 1.2
-step = 0.01
-value = 1.0
-
-[node name="Value" parent="Window/Frame/Layout/Body/Pages/Page/Display/Room/Rows/GammaRows/ScreenGammaRow/Line" unique_id=380860409]
-text = "1.00"
+MinValue = 1.0
+MaxValue = 1.2
+Step = 0.01
+Label = "Screen Gamma"
 
 [node name="WorldGammaRow" parent="Window/Frame/Layout/Body/Pages/Page/Display/Room/Rows/GammaRows" unique_id=1772414523 instance=ExtResource("9_slider")]
 unique_name_in_owner = true
 layout_mode = 2
-
-[node name="Text" parent="Window/Frame/Layout/Body/Pages/Page/Display/Room/Rows/GammaRows/WorldGammaRow/Line" unique_id=1959220370]
-text = "World Gamma"
-
-[node name="Slider" parent="Window/Frame/Layout/Body/Pages/Page/Display/Room/Rows/GammaRows/WorldGammaRow/Line" unique_id=1418796277]
-min_value = 1.0
-max_value = 1.2
-step = 0.01
-value = 1.0
-
-[node name="Value" parent="Window/Frame/Layout/Body/Pages/Page/Display/Room/Rows/GammaRows/WorldGammaRow/Line" unique_id=1371133757]
-text = "1.00"
+MinValue = 1.0
+MaxValue = 1.2
+Step = 0.01
+Label = "World Gamma"
 
 [node name="FontGap" type="Control" parent="Window/Frame/Layout/Body/Pages/Page/Display/Room/Rows" unique_id=1636803272]
 custom_minimum_size = Vector2(0, 6)
@@ -323,18 +296,10 @@ theme_override_constants/separation = 5
 [node name="CursorRow" parent="Window/Frame/Layout/Body/Pages/Page/Display/Room/Rows/AccessibilityOptions" unique_id=357148828 instance=ExtResource("9_slider")]
 unique_name_in_owner = true
 layout_mode = 2
-
-[node name="Text" parent="Window/Frame/Layout/Body/Pages/Page/Display/Room/Rows/AccessibilityOptions/CursorRow/Line" unique_id=982166947]
-text = "Cursor Size"
-
-[node name="Slider" parent="Window/Frame/Layout/Body/Pages/Page/Display/Room/Rows/AccessibilityOptions/CursorRow/Line" unique_id=1412424219]
-min_value = 0.5
-max_value = 4.0
-step = 0.5
-value = 1.0
-
-[node name="Value" parent="Window/Frame/Layout/Body/Pages/Page/Display/Room/Rows/AccessibilityOptions/CursorRow/Line" unique_id=963497424]
-text = "1.0x"
+MinValue = 0.5
+MaxValue = 4.0
+Step = 0.5
+Label = "Cursor Size"
 
 [node name="BackgroundGap" type="Control" parent="Window/Frame/Layout/Body/Pages/Page/Display/Room/Rows" unique_id=1021838328]
 custom_minimum_size = Vector2(0, 6)

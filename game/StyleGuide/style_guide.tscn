@@ -2859,9 +2859,7 @@ theme_override_constants/separation = 4
 [node name="Tooltip" parent="Page/Tooltip/Examples/Example75" unique_id=1914897023 instance=ExtResource("21_tooltip")]
 layout_mode = 2
 size_flags_horizontal = 0
-
-[node name="Text" parent="Page/Tooltip/Examples/Example75/Tooltip" index="0" unique_id=233983346]
-text = "Fists of the Heavens uses your best weapon skill,\nso the weapon is not yours to pick."
+Text = "Fists of the Heavens uses your best weapon skill,\nso the weapon is not yours to pick."
 
 [node name="Caption" type="Label" parent="Page/Tooltip/Examples/Example75" unique_id=1894808065]
 layout_mode = 2

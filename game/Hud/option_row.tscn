@@ -6,11 +6,12 @@
 [ext_resource type="PackedScene" uid="uid://oind5rho0m21" path="res://Procedural/check_box.tscn" id="4_check"]
 
 [node name="OptionRow" type="Container" unique_id=542300771]
-mouse_filter = 1
+offset_right = 400.0
+offset_bottom = 15.0
 script = ExtResource("1_row")
+Toggles = true
 Fill = 2
 Padding = 2
-Toggles = true
 
 [node name="Line" type="HBoxContainer" parent="." unique_id=686114000]
 layout_mode = 2
@@ -26,7 +27,6 @@ mouse_filter = 2
 [node name="Text" type="Label" parent="Line" unique_id=953507770]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
 text = "Escape closes windows before canceling movement."
 autowrap_mode = 3
 script = ExtResource("2_label")
@@ -34,7 +34,6 @@ script = ExtResource("2_label")
 [node name="Warning" type="Label" parent="Line" unique_id=2093315517]
 visible = false
 layout_mode = 2
-size_flags_vertical = 4
 mouse_filter = 1
 text = "!"
 script = ExtResource("3_warning")

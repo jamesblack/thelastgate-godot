@@ -9,6 +9,7 @@ using TheLastGate.Procedural;
 using TheLastGate.Windows;
 using TheLastGate.World;
 using static GdUnit4.Assertions;
+using Range = Godot.Range;
 
 namespace TheLastGate.GodotTests.Hud;
 
@@ -61,6 +62,27 @@ public class OptionsWindowViewTests
         {
             AssertThat(label is HudLabel).IsTrue();
         }
+    }
+
+    [TestCase]
+    public void SliderRows_ShowTheirOwnLabelsAndRanges()
+    {
+        foreach (var (row, label, lowest, highest, step) in ((string, string, double, double, double)[])
+            [
+                ("%VolumeRow", "Audio Volume", 0, 10, 1),
+                ("%ScreenGammaRow", "Screen Gamma", 1, 1.2, 0.01),
+                ("%WorldGammaRow", "World Gamma", 1, 1.2, 0.01),
+                ("%CursorRow", "Cursor Size", 0.5, 4, 0.5),
+            ])
+        {
+            AssertThat(view.GetNode<Label>($"{row}/Line/Text").Text).IsEqual(label);
+            var slider = view.GetNode<Range>($"{row}/Line/Slider");
+            AssertThat(slider.MinValue).IsEqual(lowest);
+            AssertThat(slider.MaxValue).IsEqual(highest);
+            AssertThat(slider.Step).IsEqual(step);
+        }
+
+        AssertThat(view.GetNode<Label>("%SoundRow/Line/Text").Text).IsEqual("Audio Enabled?");
     }
 
     [TestCase]
