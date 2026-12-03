@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.8.0](https://github.com/jamesblack/thelastgate-godot/compare/v1.7.1...v1.8.0) (2026-12-03)
+
+
+### Features
+
+* **hud:** open the help window from a Help quick option beside Options, or a keybind ([fe9c58a](https://github.com/jamesblack/thelastgate-godot/commit/fe9c58ae9fd6c4ab8b7a3288fa37e67ab2f7c537))
+* **launcher:** only letters can be typed in a character name ([5bd1acc](https://github.com/jamesblack/thelastgate-godot/commit/5bd1acc3d3842c85e0dbee3e3aa119229384f993))
+* **windows:** add a help window with every enchant recipe by gear slot, every tarot card and every corruptor ([fe9c58a](https://github.com/jamesblack/thelastgate-godot/commit/fe9c58ae9fd6c4ab8b7a3288fa37e67ab2f7c537))
+
 ## [1.7.1](https://github.com/jamesblack/thelastgate-godot/compare/v1.7.0...v1.7.1) (2026-12-02)
 
 
