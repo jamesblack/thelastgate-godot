@@ -163,6 +163,7 @@ public class OptionButtonsTests
     [TestCase(
         OptionButton.HealthBars,
         "F8/BARS: Toggle whether the current health of all characters is displayed as bars.")]
+    [TestCase(OptionButton.Help, "HELP: Enchant recipes by gear slot, and what every tarot card does.")]
     [TestCase(
         OptionButton.Exit,
         "F12/EXIT: Leave the game immediately. Will cost you 50% health and can result in death.")]
@@ -172,7 +173,6 @@ public class OptionButtonsTests
     }
 
     [TestCase(OptionButton.Options)]
-    [TestCase(OptionButton.FirstBlank)]
     [TestCase(OptionButton.SecondBlank)]
     public void Help_HasNothingForTheOtherButtons(OptionButton button)
     {

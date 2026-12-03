@@ -124,7 +124,7 @@ public class HudElementViewsTests
         AssertThat(kinds)
             .ContainsExactly(
                 Enum.GetValues<OptionButton>()
-                    .Where(kind => kind is not (OptionButton.FirstBlank or OptionButton.SecondBlank)));
+                    .Where(kind => kind is not OptionButton.SecondBlank));
         view.Free();
     }
 

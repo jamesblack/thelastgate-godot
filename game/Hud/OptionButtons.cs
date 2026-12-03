@@ -66,6 +66,7 @@ public static class OptionButtons
             OptionButton.Names => "F7/NAMES: Toggle whether the name of all characters is displayed.",
             OptionButton.HealthBars =>
                 "F8/BARS: Toggle whether the current health of all characters is displayed as bars.",
+            OptionButton.Help => "HELP: Enchant recipes by gear slot, and what every tarot card does.",
             OptionButton.Exit =>
                 "F12/EXIT: Leave the game immediately. Will cost you 50% health and can result in death.",
             _ => null,

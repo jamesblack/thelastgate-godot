@@ -22,7 +22,7 @@ offset_bottom = 34.0
 mouse_filter = 2
 script = ExtResource("2_panel")
 Profile = "GB"
-JoinedWith = Array[Rect2]([Rect2(0, 32, 52, 17), Rect2(144, 32, 52, 17)])
+JoinedWith = Array[Rect2]([Rect2(0, 32, 100, 17), Rect2(144, 32, 52, 17)])
 
 [node name="Buttons" type="GridContainer" parent="Band" unique_id=1595596251]
 layout_mode = 2
@@ -296,7 +296,7 @@ script = ExtResource("3_label")
 layout_mode = 0
 offset_left = 0.0
 offset_top = 32.0
-offset_right = 52.0
+offset_right = 100.0
 offset_bottom = 49.0
 mouse_filter = 2
 script = ExtResource("2_panel")
@@ -304,14 +304,19 @@ Profile = "GB"
 JoinedWith = Array[Rect2]([Rect2(0, -32, 196, 34)])
 Edges = 14
 
-[node name="Options" type="Control" parent="OptionsBox" unique_id=998017869]
+[node name="Row" type="HBoxContainer" parent="OptionsBox" unique_id=1170237516]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Options" type="Control" parent="OptionsBox/Row" unique_id=998017869]
 custom_minimum_size = Vector2(48, 15)
 layout_mode = 2
 script = ExtResource("4_option")
 LightsUp = true
 Kind = 8
 
-[node name="Cell" type="Container" parent="OptionsBox/Options" unique_id=217098609]
+[node name="Cell" type="Container" parent="OptionsBox/Row/Options" unique_id=217098609]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -323,15 +328,46 @@ script = ExtResource("2_panel")
 Fill = 2
 Profile = "G"
 
-[node name="Margin" type="MarginContainer" parent="OptionsBox/Options/Cell" unique_id=1016741454]
+[node name="Margin" type="MarginContainer" parent="OptionsBox/Row/Options/Cell" unique_id=1016741454]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_top = 2
 
-[node name="Caption" type="Label" parent="OptionsBox/Options/Cell/Margin" unique_id=1352938746]
+[node name="Caption" type="Label" parent="OptionsBox/Row/Options/Cell/Margin" unique_id=1352938746]
 layout_mode = 2
 size_flags_vertical = 0
 text = "Options"
+horizontal_alignment = 1
+script = ExtResource("3_label")
+
+[node name="Help" type="Control" parent="OptionsBox/Row" unique_id=1448061849]
+custom_minimum_size = Vector2(48, 15)
+layout_mode = 2
+script = ExtResource("4_option")
+LightsUp = true
+Kind = 9
+
+[node name="Cell" type="Container" parent="OptionsBox/Row/Help" unique_id=304718069]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_panel")
+Fill = 2
+Profile = "G"
+
+[node name="Margin" type="MarginContainer" parent="OptionsBox/Row/Help/Cell" unique_id=815271718]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_top = 2
+
+[node name="Caption" type="Label" parent="OptionsBox/Row/Help/Cell/Margin" unique_id=412460617]
+layout_mode = 2
+size_flags_vertical = 0
+text = "Help"
 horizontal_alignment = 1
 script = ExtResource("3_label")
 

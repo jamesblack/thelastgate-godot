@@ -11,6 +11,7 @@ using TheLastGate.Chat;
 using TheLastGate.Config;
 using TheLastGate.Cursors;
 using TheLastGate.Game;
+using TheLastGate.Help;
 using TheLastGate.Hotbar;
 using TheLastGate.Hotkeys;
 using TheLastGate.Hud.Depot;
@@ -45,6 +46,7 @@ public partial class HudView : Control
     private const string WorldMapWindowScenePath = "res://Map/world_map_window.tscn";
     private const string PlannerWindowScenePath = "res://Planner/planner_window.tscn";
     private const string SessionStatsScenePath = "res://Hud/session_stats_window.tscn";
+    private const string HelpScenePath = "res://Help/help_window.tscn";
     private const string PlannerAdvancedScenePath = "res://Planner/planner_advanced_window.tscn";
     private const string TimingsScenePath = "res://Profiling/timings_view.tscn";
     private const int HintFont = 1;
@@ -80,6 +82,7 @@ public partial class HudView : Control
 
     private IFontSet? fonts;
     private GameSession? gameSession;
+    private HelpWindowView? helpWindow;
     private int? hoveredShopCell;
     private (ClickArea Area, Func<MouseCursor> Cursor)? hoveredSlot;
     private bool itemTooltipsShown = true;
@@ -390,6 +393,10 @@ public partial class HudView : Control
         sessionStatsWindow.ResetPressed += ResetSessionStats;
         sessionStatsWindow.ClosePressed += () => ShowSessionStats(false);
         ShowSessionStats(false);
+        helpWindow = GD.Load<PackedScene>(HelpScenePath).Instantiate<HelpWindowView>();
+        AddChild(helpWindow);
+        helpWindow.ClosePressed += () => helpWindow.ShowWindow(false);
+        helpWindow.ShowWindow(false);
         GetNode<SkillList>("%Skills").PlannerButton.Released += ClickPlannerButton;
         var optionsWindow = GetNode<OptionsWindowView>("%OptionsWindow");
         optionsWindow.TabChosen += ChooseOptionsTab;
@@ -774,6 +781,12 @@ public partial class HudView : Control
             return true;
         }
 
+        if (id == "toggle_help_hotkey")
+        {
+            ToggleHelp();
+            return true;
+        }
+
         if (id == "toggle_session_stats_hotkey")
         {
             ShowSessionStats(gameSession is { SessionStatsOpen: false });
@@ -934,6 +947,12 @@ public partial class HudView : Control
         if (option == OptionButton.Options)
         {
             ToggleOptions();
+            return;
+        }
+
+        if (option == OptionButton.Help)
+        {
+            ToggleHelp();
             return;
         }
 
@@ -1940,6 +1959,8 @@ public partial class HudView : Control
 
         ShowPlanner();
     }
+
+    private void ToggleHelp() => helpWindow?.ShowWindow(!helpWindow.Visible);
 
     private void ShowSessionStats(bool open)
     {

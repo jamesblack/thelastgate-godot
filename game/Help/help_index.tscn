@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://o6td3ks2o7cx"]
+
+[ext_resource type="Script" uid="uid://bf3esyxbtjag8" path="res://Help/HelpIndex.cs" id="1_vba2v"]
+
+[node name="HelpIndex" type="VBoxContainer" unique_id=335744237]
+custom_minimum_size = Vector2(110, 0)
+mouse_filter = 2
+theme_override_constants/separation = 2
+script = ExtResource("1_vba2v")

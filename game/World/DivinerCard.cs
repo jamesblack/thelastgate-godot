@@ -45,8 +45,8 @@ public sealed class DivinerCard
     public const int ShadowCopy = 46;
     public const int StartGraceTicks = 20;
 
-    private const int FirstUprightCard = 3800;
-    private const int FirstReversedCard = 2800;
+    private const int FirstUprightCard = 2800;
+    private const int FirstReversedCard = 3800;
     private const int CardsInADeck = 22;
     private const int DivinerNode = 10;
     private const int NoSlot = -1;
