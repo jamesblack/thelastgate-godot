@@ -268,7 +268,15 @@ public partial class LauncherScreen : Control
 
     private void OnNameChanged(string name)
     {
-        record.CharacterName = name;
+        var letters = CharacterNameLetters.Keep(name);
+        if (letters != name)
+        {
+            var beforeCaret = name[..Math.Min(nameField.CaretColumn, name.Length)];
+            nameField.Text = letters;
+            nameField.CaretColumn = CharacterNameLetters.Keep(beforeCaret).Length;
+        }
+
+        record.CharacterName = letters;
         SaveEditedCharacter();
     }
 

@@ -165,6 +165,45 @@ public class LauncherSceneTests
                 "ExitButton");
     }
 
+    [TestCase]
+    public async Task TypingIntoTheName_KeepsOnlyLetters()
+    {
+        await ShowLauncher();
+        var name = NameField();
+        name.Text = "";
+        name.GrabFocus();
+
+        await TypeIntoTheName(Key.B, 'b');
+        await TypeIntoTheName(Key.Key7, '7');
+        await TypeIntoTheName(Key.Space, ' ');
+        await TypeIntoTheName(Key.Minus, '-');
+        await TypeIntoTheName(Key.O, 'o');
+
+        AssertThat(name.Text).IsEqual("bo");
+    }
+
+    [TestCase]
+    public async Task ARefusedCharacter_LeavesTheCaretWhereItWas()
+    {
+        await ShowLauncher();
+        var name = NameField();
+        name.Text = "Bob";
+        name.GrabFocus();
+        name.CaretColumn = 1;
+
+        await TypeIntoTheName(Key.Key7, '7');
+        await TypeIntoTheName(Key.X, 'x');
+
+        AssertThat(name.Text).IsEqual("Bxob");
+    }
+
+    // The field emits text_changed at the end of the frame, so each key waits for it.
+    private static async Task TypeIntoTheName(Key key, char typed)
+    {
+        Keyboard.Press(key, typed: typed);
+        await Tree.ToSignal(Tree, SceneTree.SignalName.ProcessFrame);
+    }
+
     private static InputEventMouseButton LeftClick() => new() { ButtonIndex = MouseButton.Left, Pressed = true };
 
     private async Task ShowLauncher()
@@ -173,6 +212,8 @@ public class LauncherSceneTests
         Tree.Root.AddChild(launcher);
         await Tree.ToSignal(Tree, SceneTree.SignalName.ProcessFrame);
     }
+
+    private LineEdit NameField() => Launcher.GetNode<LineEdit>("%NameField");
 
     private DataTable Table() => Launcher.GetNode<DataTable>("%PreviousCharacters");
 
