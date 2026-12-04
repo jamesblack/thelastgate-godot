@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.9.0](https://github.com/jamesblack/thelastgate-godot/compare/v1.8.0...v1.9.0) (2026-12-04)
+
+
+### Features
+
+* **items:** add an option to label every gem with a short name of the gem (Options &gt; Accessibility) ([47068d8](https://github.com/jamesblack/thelastgate-godot/commit/47068d8cc2012db233ddef8ed271eb50fc5200d9))
+* **items:** gems sit a little higher in their item cell ([47068d8](https://github.com/jamesblack/thelastgate-godot/commit/47068d8cc2012db233ddef8ed271eb50fc5200d9))
+* **windows:** list the enchants that fit any gear or any armor piece from the help window's Any and Any armor entries ([484e064](https://github.com/jamesblack/thelastgate-godot/commit/484e0648304f1df34edaf808623412a05d30c245))
+
+
+### Bug Fixes
+
+* **windows:** escape closes only the window in front ([4395334](https://github.com/jamesblack/thelastgate-godot/commit/4395334af952b7e9ac21629c89d6e764e911334d))
+* **windows:** escape closes the help window ([4395334](https://github.com/jamesblack/thelastgate-godot/commit/4395334af952b7e9ac21629c89d6e764e911334d))
+
 ## [1.8.0](https://github.com/jamesblack/thelastgate-godot/compare/v1.7.1...v1.8.0) (2026-12-03)
 
 
