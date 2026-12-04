@@ -16,7 +16,7 @@ public partial class HelpWindowView : CenterContainer
     private const string RowScenePath = "res://Help/help_row.tscn";
     private const string IndexScenePath = "res://Help/help_index.tscn";
 
-    private static readonly GearSlot[] Slots = Enum.GetValues<GearSlot>();
+    private static readonly EnchantList[] EnchantLists = BuildEnchantLists();
 
     private readonly List<Control> corruptorHeadings = [];
     private readonly List<Control> tarotHeadings = [];
@@ -29,15 +29,16 @@ public partial class HelpWindowView : CenterContainer
         pages.TabChosen += pages.Select;
 
         var enchantIndex = AddIndex("EnchantPage");
-        enchantIndex.SetEntries(Slots.Select(slot => slot.ToString()));
+        enchantIndex.SetEntries(EnchantLists.Select(list => list.Caption));
         enchantIndex.EntryChosen += entry =>
         {
             enchantIndex.Select(entry);
-            ShowSlot(Slots[entry]);
+            ShowEnchants(EnchantLists[entry]);
         };
-        enchantIndex.Select(Array.IndexOf(Slots, GearSlot.Chest));
+        var chest = Array.FindIndex(EnchantLists, list => list.Caption == nameof(GearSlot.Chest));
+        enchantIndex.Select(chest);
         ProceduralScrollBar.StyleScrollContainer(GetNode<ScrollContainer>("%EnchantScroll"));
-        ShowSlot(GearSlot.Chest);
+        ShowEnchants(EnchantLists[chest]);
 
         ShowTarot();
         LinkIndex(
@@ -105,7 +106,28 @@ public partial class HelpWindowView : CenterContainer
         };
     }
 
-    private void ShowSlot(GearSlot slot)
+    private static EnchantList[] BuildEnchantLists() =>
+    [
+        .. new[] { GearSlot.Weapon, GearSlot.Helmet, GearSlot.Chest, GearSlot.Cloak, GearSlot.Gloves, GearSlot.Boots }
+            .Select(SlotList),
+        new("Any armor", [Shared(EnchantReach.ArmorPieces)]),
+        SlotList(GearSlot.Accessory),
+        new("Any", [Shared(EnchantReach.AnyGear)]),
+    ];
+
+    private static EnchantList SlotList(GearSlot slot) => new(slot.ToString(), SlotSections(slot));
+
+    private static EnchantSection Shared(EnchantReach reach) =>
+        new(ReachTitle(reach), HelpTopics.Shared(reach).ToArray());
+
+    private static EnchantSection[] SlotSections(GearSlot slot) =>
+    [
+        new($"{slot} only", HelpTopics.For(slot, EnchantReach.SlotOnly).ToArray()),
+        new(ReachTitle(EnchantReach.ArmorPieces), HelpTopics.For(slot, EnchantReach.ArmorPieces).ToArray()),
+        new(ReachTitle(EnchantReach.AnyGear), HelpTopics.For(slot, EnchantReach.AnyGear).ToArray()),
+    ];
+
+    private void ShowEnchants(EnchantList list)
     {
         var rows = GetNode<VBoxContainer>("%EnchantRows");
         foreach (var child in rows.GetChildren())
@@ -114,16 +136,10 @@ public partial class HelpWindowView : CenterContainer
             child.QueueFree();
         }
 
-        foreach (var reach in Enum.GetValues<EnchantReach>())
+        foreach (var section in list.Sections.Where(section => section.Recipes.Length > 0))
         {
-            var recipes = HelpTopics.For(slot, reach).ToArray();
-            if (recipes.Length == 0)
-            {
-                continue;
-            }
-
-            rows.AddChild(Heading($"{ReachTitle(slot, reach)} ({recipes.Length})"));
-            foreach (var recipe in recipes)
+            rows.AddChild(Heading($"{section.Title} ({section.Recipes.Length})"));
+            foreach (var recipe in section.Recipes)
             {
                 rows.AddChild(Row(recipe.TalismanSprite, $"{recipe.FirstGem} + {recipe.SecondGem}", recipe.Effect));
             }
@@ -161,11 +177,11 @@ public partial class HelpWindowView : CenterContainer
         }
     }
 
-    private static string ReachTitle(GearSlot slot, EnchantReach reach) => reach switch
+    private static string ReachTitle(EnchantReach reach) => reach switch
     {
-        EnchantReach.SlotOnly => $"{slot} only",
         EnchantReach.ArmorPieces => "Any armor piece",
         EnchantReach.AnyGear => "Any gear",
+        EnchantReach.SlotOnly => throw new UnreachableException(),
         _ => throw new UnreachableException(),
     };
 
@@ -187,4 +203,8 @@ public partial class HelpWindowView : CenterContainer
         row.Effect = effect;
         return row;
     }
+
+    private sealed record EnchantSection(string Title, EnchantRecipe[] Recipes);
+
+    private sealed record EnchantList(string Caption, EnchantSection[] Sections);
 }

@@ -32,7 +32,16 @@ public class HelpWindowViewTests
     public void EveryPage_HasAnIndexBesideItsList()
     {
         AssertThat(Captions(Index("EnchantPage")))
-            .ContainsExactly("Weapon", "Helmet", "Chest", "Cloak", "Gloves", "Boots", "Accessory");
+            .ContainsExactly(
+                "Weapon",
+                "Helmet",
+                "Chest",
+                "Cloak",
+                "Gloves",
+                "Boots",
+                "Any armor",
+                "Accessory",
+                "Any");
         AssertThat(Captions(Index("TarotPage")).Count).IsEqual(22);
         AssertThat(Captions(Index("CorruptorPage")).Count).IsEqual(10);
     }
@@ -52,6 +61,26 @@ public class HelpWindowViewTests
 
         AssertThat(Lit(Index("EnchantPage"))).IsEqual("Weapon");
         AssertThat(Headings("%EnchantRows")).ContainsExactly("Weapon only (6)", "Any gear (33)");
+    }
+
+    [TestCase]
+    public async Task ClickingAny_ShowsTheEnchantsThatFitAnyGear()
+    {
+        await Click(Entry(Index("EnchantPage"), "Any"));
+
+        AssertThat(Lit(Index("EnchantPage"))).IsEqual("Any");
+        AssertThat(Headings("%EnchantRows")).ContainsExactly("Any gear (33)");
+        AssertThat(Rows("%EnchantRows")).IsEqual(33);
+    }
+
+    [TestCase]
+    public async Task ClickingAnyArmor_ShowsTheEnchantsThatFitAnyArmorPiece()
+    {
+        await Click(Entry(Index("EnchantPage"), "Any armor"));
+
+        AssertThat(Lit(Index("EnchantPage"))).IsEqual("Any armor");
+        AssertThat(Headings("%EnchantRows")).ContainsExactly("Any armor piece (6)");
+        AssertThat(Rows("%EnchantRows")).IsEqual(6);
     }
 
     [TestCase]
@@ -123,6 +152,8 @@ public class HelpWindowViewTests
 
     private List<string> Headings(string rows) =>
         view.GetNode(rows).GetChildren().OfType<RuledHeading>().Select(heading => heading.Text).ToList();
+
+    private int Rows(string rows) => view.GetNode(rows).GetChildren().OfType<HelpRow>().Count();
 
     private async Task ShowPage(int page)
     {

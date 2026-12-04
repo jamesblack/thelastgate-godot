@@ -367,12 +367,21 @@ public static class HelpTopics
         reach switch
         {
             EnchantReach.SlotOnly => SlotOnly[slot].Select(Recipe),
-            EnchantReach.ArmorPieces => slot is GearSlot.Weapon or GearSlot.Accessory
-                ? []
-                : ArmorPieces.Select(Recipe),
-            EnchantReach.AnyGear => Recipes.Where(recipe => !IsRestricted(recipe.Number)),
+            EnchantReach.ArmorPieces => IsArmor(slot) ? Shared(reach) : [],
+            EnchantReach.AnyGear => Shared(reach),
             _ => throw new UnreachableException(),
         };
+
+    public static IEnumerable<EnchantRecipe> Shared(EnchantReach reach) =>
+        reach switch
+        {
+            EnchantReach.ArmorPieces => ArmorPieces.Select(Recipe),
+            EnchantReach.AnyGear => Recipes.Where(recipe => !IsRestricted(recipe.Number)),
+            EnchantReach.SlotOnly => throw new UnreachableException(),
+            _ => throw new UnreachableException(),
+        };
+
+    private static bool IsArmor(GearSlot slot) => slot is not (GearSlot.Weapon or GearSlot.Accessory);
 
     private static bool IsRestricted(int number) =>
         ArmorPieces.Contains(number) || SlotOnly.Values.Any(numbers => numbers.Contains(number));
