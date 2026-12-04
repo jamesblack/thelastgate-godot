@@ -29,6 +29,21 @@ public class AccessibilityOptionsTests
     }
 
     [TestCase]
+    public void SpritesFor_GemLabels_DrawsEveryGemWithItsLabel()
+    {
+        var sprites = AccessibilityOptions.SpritesFor([AccessibilityOption.GemLabels]);
+
+        AssertThat(sprites.Count).IsEqual(48);
+        AssertThat(sprites[420]).IsEqual(70200);
+        AssertThat(sprites[438]).IsEqual(70218);
+        AssertThat(sprites[449]).IsEqual(70229);
+        AssertThat(sprites[3845]).IsEqual(70230);
+        AssertThat(sprites[3860]).IsEqual(70245);
+        AssertThat(sprites[5866]).IsEqual(70246);
+        AssertThat(sprites[5867]).IsEqual(70247);
+    }
+
+    [TestCase]
     public void SpritesFor_TheSameOptionTwice_IsLikeOnce()
     {
         var sprites = AccessibilityOptions.SpritesFor(

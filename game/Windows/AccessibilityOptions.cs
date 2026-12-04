@@ -8,6 +8,7 @@ public enum AccessibilityOption
 {
     ObviousHoleTraps,
     PlainInfravision,
+    GemLabels,
 }
 
 public sealed record AccessibilityRow(AccessibilityOption Option, string Label, string SettingKey)
@@ -19,6 +20,14 @@ public static class AccessibilityOptions
 {
     private const int HiddenHoleTrap = 16859;
     private const int ObviousHoleTrap = SpriteNumbers.FirstClientOnly;
+    private const int FirstLabelledGem = SpriteNumbers.FirstClientOnly + 200;
+
+    private static readonly (int First, int Count)[] GemSpriteRuns =
+    [
+        (420, 30),
+        (3845, 16),
+        (5866, 2),
+    ];
 
     public static IReadOnlyList<AccessibilityRow> Rows { get; } =
     [
@@ -30,6 +39,10 @@ public static class AccessibilityOptions
             AccessibilityOption.PlainInfravision,
             "Draw infravision in normal colours instead of red.",
             "plain_infravision"),
+        new(AccessibilityOption.GemLabels, "Gems show name abbreviation.", "gem_labels")
+        {
+            Sprites = LabelledGems(),
+        },
     ];
 
     public static IReadOnlyDictionary<int, int> SpritesFor(IEnumerable<AccessibilityOption> switchedOn)
@@ -44,5 +57,12 @@ public static class AccessibilityOptions
         }
 
         return sprites;
+    }
+
+    private static Dictionary<int, int> LabelledGems()
+    {
+        var gems = GemSpriteRuns.SelectMany(run => Enumerable.Range(run.First, run.Count));
+        return gems.Select((gem, index) => (gem, index))
+            .ToDictionary(pair => pair.gem, pair => FirstLabelledGem + pair.index);
     }
 }
