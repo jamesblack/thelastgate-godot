@@ -2,8 +2,11 @@ using GdUnit4;
 using Godot;
 using TheLastGate.Assets;
 using TheLastGate.Game;
+using TheLastGate.GodotTests.Game;
+using TheLastGate.Help;
 using TheLastGate.Hotkeys;
 using TheLastGate.Hud;
+using TheLastGate.Hud.Depot;
 using TheLastGate.Net;
 using TheLastGate.State;
 using TheLastGate.World;
@@ -408,6 +411,68 @@ public class HudKeyboardTests
         AssertThat(session.OptionsWindow.IsOpen).IsFalse();
         AssertThat(Line.Text).IsEqual("hi");
         AssertThat(ResetSent).IsFalse();
+    }
+
+    [TestCase]
+    public async Task EscapeClosesTheHelpWindow_AndSendsNoReset()
+    {
+        var help = hud.GetChildren().OfType<HelpWindowView>().Single();
+        help.ShowWindow(true);
+
+        Keyboard.Press(Key.Escape);
+        await Frames(1);
+
+        AssertThat(help.Visible).IsFalse();
+        AssertThat(ResetSent).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Escape_ClosesOnlyTheFrontWindow()
+    {
+        Line.EnterToTalk = false;
+        Keyboard.Press(Key.F9);
+        var help = hud.GetChildren().OfType<HelpWindowView>().Single();
+        help.ShowWindow(true);
+        await Frames(1);
+
+        Keyboard.Press(Key.Escape);
+        await Frames(1);
+
+        AssertThat(help.Visible).IsFalse();
+        AssertThat(session.OptionsWindow.IsOpen).IsTrue();
+
+        Keyboard.Press(Key.Escape);
+        await Frames(1);
+
+        AssertThat(session.OptionsWindow.IsOpen).IsFalse();
+        AssertThat(ResetSent).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Escape_OnTheShop_StartsThePause()
+    {
+        new TickProcessor(state).Process(TestCommand.Payload(ShopTicks.OpenAShop()));
+        hud.Refresh(0);
+        await Frames(1);
+
+        Keyboard.Press(Key.Escape);
+        await Frames(1);
+
+        AssertThat(state.OpenShop).IsNull();
+        AssertThat(session.Pause.Active).IsTrue();
+        AssertThat(ResetSent).IsFalse();
+    }
+
+    [TestCase]
+    public void EveryWindow_ClosesOnEscape()
+    {
+        var windows = hud.GetChildren()
+            .Where(child => child.GetType().Name.EndsWith("WindowView") || child is DepotCharactersView)
+            .ToList();
+
+        AssertThat(windows.Count).IsGreater(10);
+        AssertThat(windows.Where(window => !hud.ClosesOnEscape(window)).Select(window => window.Name.ToString()))
+            .IsEmpty();
     }
 
     [TestCase]

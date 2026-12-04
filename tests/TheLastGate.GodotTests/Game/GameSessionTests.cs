@@ -13,7 +13,6 @@ public class GameSessionTests
     private const int OriginX = 500;
     private const int OriginY = 400;
     private const int StepTicks = 4;
-    private const int ShopNumber = 1201;
     private const int TwoTreePointsOneSpent = (1 << 15) | 1;
     private const int NoTreePoints = 0;
     private const int Using = 4;
@@ -106,14 +105,14 @@ public class GameSessionTests
     [TestCase(24, true)]
     public void ThePause_KeepsShopsAndTextWindowsShutUntilItEnds(int ticksAfterClosing, bool staysOpen)
     {
-        Process(ShopCommands());
+        Process(ShopTicks.OpenAShop());
         session.CloseShop();
         for (var tick = 0; tick < ticksAfterClosing; tick++)
         {
             Process();
         }
 
-        Process([.. ShopCommands(), TestCommand.Of(ServerCommand.ShowMessageOfTheDay).Byte(0)]);
+        Process([.. ShopTicks.OpenAShop(), TestCommand.Of(ServerCommand.ShowMessageOfTheDay).Byte(0)]);
 
         AssertThat(state.OpenShop != null).IsEqual(staysOpen);
         AssertThat(session.TextWindows.MessageOfTheDayOpen).IsEqual(staysOpen);
@@ -257,7 +256,7 @@ public class GameSessionTests
     {
         session.TextWindows.Show(new WindowRequest(WindowKind.MessageOfTheDay, 0));
 
-        Process(ShopCommands());
+        Process(ShopTicks.OpenAShop());
 
         AssertThat(session.TextWindows.AnyOpen).IsFalse();
     }
@@ -272,7 +271,7 @@ public class GameSessionTests
                 .UInt16(NoTreePoints));
         session.ToggleSkillTree(MapKeys.None);
 
-        Process(ShopCommands());
+        Process(ShopTicks.OpenAShop());
 
         AssertThat(session.SkillTreeWindow.Open).IsNull();
     }
@@ -282,7 +281,7 @@ public class GameSessionTests
     {
         session.WaypointWindow.Open();
 
-        Process(ShopCommands());
+        Process(ShopTicks.OpenAShop());
 
         AssertThat(state.OpenShop).IsNotNull();
         AssertThat(session.WaypointWindow.IsOpen).IsFalse();
@@ -291,7 +290,7 @@ public class GameSessionTests
     [TestCase]
     public void ClosingTheShop_StartsThePause()
     {
-        Process(ShopCommands());
+        Process(ShopTicks.OpenAShop());
 
         AssertThat(session.CloseShop()).IsTrue();
 
@@ -301,24 +300,11 @@ public class GameSessionTests
     [TestCase]
     public void TheServerClosingTheShop_StartsThePause()
     {
-        Process(ShopCommands());
+        Process(ShopTicks.OpenAShop());
 
         Process(TestCommand.Of(ServerCommand.CloseShop));
 
         AssertThat(state.OpenShop).IsNull();
-        AssertThat(session.Pause.Active).IsTrue();
-    }
-
-    [TestCase]
-    public void Escape_ClosesTheShopWithAPauseAndTheTextWindowsWithout()
-    {
-        Process(ShopCommands());
-        session.TextWindows.Show(new WindowRequest(WindowKind.MessageOfTheDay, 0));
-
-        AssertThat(session.CloseWindowsByEscape()).IsTrue();
-
-        AssertThat(state.OpenShop).IsNull();
-        AssertThat(session.TextWindows.AnyOpen).IsFalse();
         AssertThat(session.Pause.Active).IsTrue();
     }
 
@@ -330,7 +316,7 @@ public class GameSessionTests
                 .UInt32(0)
                 .UInt16(TwoTreePointsOneSpent)
                 .UInt16(NoTreePoints));
-        Process(ShopCommands());
+        Process(ShopTicks.OpenAShop());
         session.WaypointWindow.Open();
         session.TextWindows.Show(new WindowRequest(WindowKind.MessageOfTheDay, 0));
 
@@ -362,103 +348,6 @@ public class GameSessionTests
     {
         AssertThat(session.CloseShop()).IsFalse();
         AssertThat(session.Pause.Active).IsFalse();
-    }
-
-    [TestCase]
-    public void Escape_ClosesTextWindowsAloneWithoutAPause()
-    {
-        session.TextWindows.Show(new WindowRequest(WindowKind.MessageOfTheDay, 0));
-
-        AssertThat(session.CloseWindowsByEscape()).IsTrue();
-
-        AssertThat(session.TextWindows.AnyOpen).IsFalse();
-        AssertThat(session.Pause.Active).IsFalse();
-    }
-
-    [TestCase]
-    public void Escape_SaysWhenNothingWasOpen()
-    {
-        AssertThat(session.CloseWindowsByEscape()).IsFalse();
-    }
-
-    [TestCase]
-    public void Escape_ClosesTheTreeWithoutAPause()
-    {
-        Process(
-            TestCommand.Of(ServerCommand.SetCharacterTokens)
-                .UInt32(0)
-                .UInt16(TwoTreePointsOneSpent)
-                .UInt16(NoTreePoints));
-        session.ToggleSkillTree(MapKeys.None);
-
-        AssertThat(session.CloseWindowsByEscape()).IsTrue();
-
-        AssertThat(session.SkillTreeWindow.Open).IsNull();
-        AssertThat(session.Pause.Active).IsFalse();
-    }
-
-    [TestCase]
-    public void Escape_ClosesTheWaypointWindowWithoutAPause()
-    {
-        session.WaypointWindow.Open();
-
-        AssertThat(session.CloseWindowsByEscape()).IsTrue();
-
-        AssertThat(session.WaypointWindow.IsOpen).IsFalse();
-        AssertThat(session.Pause.Active).IsFalse();
-    }
-
-    [TestCase]
-    public void Escape_ClosesTheOptionsWithoutAPause()
-    {
-        session.OptionsWindow.Toggle();
-
-        AssertThat(session.CloseWindowsByEscape()).IsTrue();
-
-        AssertThat(session.OptionsWindow.IsOpen).IsFalse();
-        AssertThat(session.Pause.Active).IsFalse();
-    }
-
-    [TestCase]
-    public void Escape_ClosesThePlanner()
-    {
-        session.PlannerWindow.Toggle();
-
-        AssertThat(session.CloseWindowsByEscape()).IsTrue();
-
-        AssertThat(session.PlannerWindow.IsOpen).IsFalse();
-    }
-
-    [TestCase]
-    public void Escape_WithTheAdvancedWindowOpen_LeavesThePlannerOpen()
-    {
-        session.PlannerWindow.Toggle();
-        session.PlannerWindow.AdvancedOpen = true;
-
-        AssertThat(session.CloseWindowsByEscape()).IsTrue();
-
-        AssertThat(session.PlannerWindow.AdvancedOpen).IsFalse();
-        AssertThat(session.PlannerWindow.IsOpen).IsTrue();
-    }
-
-    [TestCase]
-    public void Escape_ClosesTheWorldMap()
-    {
-        session.WorldMapWindow.OpenAtPlayer();
-
-        AssertThat(session.CloseWindowsByEscape()).IsTrue();
-
-        AssertThat(session.WorldMapWindow.IsOpen).IsFalse();
-    }
-
-    [TestCase]
-    public void Escape_ClosesTheSessionStats()
-    {
-        session.SessionStatsOpen = true;
-
-        AssertThat(session.CloseWindowsByEscape()).IsTrue();
-
-        AssertThat(session.SessionStatsOpen).IsFalse();
     }
 
     [TestCase]
@@ -523,23 +412,6 @@ public class GameSessionTests
 
     private static byte[] Move(int column, int row) =>
         MapCommandPackets.ForTile(ClientCommand.Move, OriginX + column, OriginY + row);
-
-    private static TestCommand[] ShopCommands() =>
-    [
-        TestCommand.Of(ServerCommand.Look1),
-        TestCommand.Of(ServerCommand.Look2),
-        TestCommand.Of(ServerCommand.Look3).UInt16(0).UInt16(0).UInt16(0).UInt16(ShopNumber).UInt16(7),
-        TestCommand.Of(ServerCommand.Look4).UInt16(0).UInt16(0).Byte((byte)LookFlags.Shop).UInt32(250),
-        TestCommand.Of(ServerCommand.Look5).Text("Merchant", 15),
-        .. Enumerable.Range(0, CharacterLook.ShopSlots / 2)
-            .Select(pair => TestCommand.Of(ServerCommand.Look6)
-                .Byte((byte)(pair * 2))
-                .UInt16(1000)
-                .UInt32(10)
-                .UInt16(1001)
-                .UInt32(20)
-                .Bytes(0, 0)),
-    ];
 
     private void Process(params TestCommand[] commands) => processor.Process(TestCommand.Payload(commands));
 
