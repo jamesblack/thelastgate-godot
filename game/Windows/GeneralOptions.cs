@@ -19,6 +19,7 @@ public enum GeneralOption
     PickTileDrawnUnderMouse,
     StubbornUse,
     DivinerCard,
+    ShiftGearSwap,
     DepotCharacterList,
     GameClock,
 }
@@ -116,6 +117,11 @@ public static class GeneralOptions
         new(
             GeneralOption.DivinerCard,
             "Summoner with Diviner: hold your first tarot card while casting Ghost Companion or Shadow Copy, then put it back.",
+            false,
+            OptionSection.ClassHelpers),
+        new(
+            GeneralOption.ShiftGearSwap,
+            "Lycanthrope: swap your gear set whenever you Shift form.",
             false,
             OptionSection.ClassHelpers),
     ];

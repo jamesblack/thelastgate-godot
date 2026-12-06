@@ -49,7 +49,8 @@ public static class EquipmentClicks
     }
 
     public static byte[]? SwapSetPacket(MapButton button, int selectedCharacter) =>
-        button == MapButton.Left
-            ? InventoryPackets.For(InventoryAction.Special, SwapToStoredSet, selectedCharacter)
-            : null;
+        button == MapButton.Left ? SwapSet(selectedCharacter) : null;
+
+    public static byte[] SwapSet(int selectedCharacter) =>
+        InventoryPackets.For(InventoryAction.Special, SwapToStoredSet, selectedCharacter);
 }

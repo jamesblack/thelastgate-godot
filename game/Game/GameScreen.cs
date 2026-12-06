@@ -213,6 +213,7 @@ public partial class GameScreen : Control
         gameSession.UseQueue.Enabled = settings.UseQueue;
         gameSession.StubbornUse.Enabled = settings.StubbornUse;
         gameSession.DivinerCard.Enabled = settings.DivinerCard;
+        gameSession.ShiftGearSwap.Enabled = settings.ShiftGearSwap;
         gameSession.GiveMore.Enabled = settings.GiveMore;
         pacer.Adaptive = settings.AdaptivePacing;
         screenGamma?.ShowGamma(settings.ScreenGamma);
@@ -342,6 +343,8 @@ public partial class GameScreen : Control
         gameSession.StubbornUse.Send = Counted("StubbornUse", connection.SendCommand);
         gameSession.DivinerCard.Enabled = clientSettings.DivinerCard;
         gameSession.DivinerCard.Send = Counted("DivinerCard", connection.SendCommand);
+        gameSession.ShiftGearSwap.Enabled = clientSettings.ShiftGearSwap;
+        gameSession.ShiftGearSwap.Send = Counted("ShiftGearSwap", connection.SendCommand);
 
         // A queued use has already clicked when it was queued.
         gameSession.UseQueue.Send = Counted("UseQueue", SendQueued);

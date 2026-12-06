@@ -26,7 +26,8 @@ public class GeneralOptionsTests
                 (GeneralOption.UseQueue, OptionSection.Miscellaneous),
                 (GeneralOption.DepotCharacterList, OptionSection.Miscellaneous),
                 (GeneralOption.StubbornUse, OptionSection.Experimental),
-                (GeneralOption.DivinerCard, OptionSection.ClassHelpers));
+                (GeneralOption.DivinerCard, OptionSection.ClassHelpers),
+                (GeneralOption.ShiftGearSwap, OptionSection.ClassHelpers));
     }
 
     [TestCase(GeneralOption.EscapeClosesWindowsFirst, "Escape closes windows before canceling movement.", true)]
@@ -65,6 +66,7 @@ public class GeneralOptionsTests
     [TestCase(GeneralOption.PickTileDrawnUnderMouse)]
     [TestCase(GeneralOption.StubbornUse)]
     [TestCase(GeneralOption.DivinerCard)]
+    [TestCase(GeneralOption.ShiftGearSwap)]
     [TestCase(GeneralOption.DepotCharacterList)]
     public void Rows_LeaveTheGodotOptionsOffToBehaveLikeTheCurrentClient(GeneralOption option)
     {

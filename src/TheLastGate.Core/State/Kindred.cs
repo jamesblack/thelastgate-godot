@@ -7,6 +7,7 @@ public static class Kindred
     public const uint Templar = 1u << 4;
     public const uint Harakim = 1u << 6;
     public const uint Lycanthrope = 1u << 16;
+    public const uint Shifted = 1u << 17;
     public const uint KnowsIdentify = 1u << 18;
 
     private const int FirstClassSkill = 50;

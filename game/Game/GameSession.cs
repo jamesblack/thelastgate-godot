@@ -64,6 +64,8 @@ public sealed class GameSession
 
     public DivinerCard DivinerCard { get; } = new();
 
+    public ShiftGearSwap ShiftGearSwap { get; } = new();
+
     public CardSight CardSight() => World.CardSight.From(state.Player, state.Map);
 
     public bool CloseShop()
@@ -116,5 +118,6 @@ public sealed class GameSession
         AutoWalk.EndOfTick(state.Map);
         StubbornUse.EndOfTick(state.Player.Target, UseSight.From(state.Map, StubbornUse.Tile));
         DivinerCard.EndOfTick(CardSight());
+        ShiftGearSwap.EndOfTick(state.Player.Kindred);
     }
 }
