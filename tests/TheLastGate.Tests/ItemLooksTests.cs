@@ -234,6 +234,51 @@ public class ItemLooksTests
     }
 
     [Fact]
+    public void LookKept_IsRaisedForABackgroundLook()
+    {
+        var kept = KeptLooks();
+        FetchInventorySlot(5, Sword);
+
+        Answer(Header, Description);
+
+        Assert.Equal([Header, Description], Assert.Single(kept).Lines);
+    }
+
+    [Fact]
+    public void LookKept_IsRaisedForAManualLook()
+    {
+        FetchInventorySlot(5, Sword);
+        Answer(Header, Description);
+        var kept = KeptLooks();
+
+        SendAndAnswer(RightClick(5), Header, Description, Identified);
+
+        Assert.Equal([Header, Description, Identified], Assert.Single(kept).Lines);
+    }
+
+    [Fact]
+    public void LookKept_IsRaisedForAnIdentifyReply()
+    {
+        PickUpSwordWithItsLook();
+        var kept = KeptLooks();
+
+        UseSkillAndAnswer(IdentifySkill, Header, Identified);
+
+        Assert.Equal([Header, Identified], Assert.Single(kept).Lines);
+    }
+
+    [Fact]
+    public void LookKept_IsNotRaisedForAFailedFetch()
+    {
+        var kept = KeptLooks();
+        FetchInventorySlot(5, Sword);
+
+        Ticks(31);
+
+        Assert.Empty(kept);
+    }
+
+    [Fact]
     public void Sent_TheReplyBecomesTheSlotsLook()
     {
         FetchInventorySlot(5, Sword);
@@ -583,6 +628,13 @@ public class ItemLooksTests
     private static byte[] ItemLook(int slot) => InventoryPackets.For(InventoryAction.LookAtItem, slot, 0);
 
     private static byte[] GearLook(int slot) => InventoryPackets.For(InventoryAction.LookAtGear, slot, 0);
+
+    private List<ItemLook> KeptLooks()
+    {
+        var kept = new List<ItemLook>();
+        looks.LookKept += kept.Add;
+        return kept;
+    }
 
     private void Ticks(int count)
     {

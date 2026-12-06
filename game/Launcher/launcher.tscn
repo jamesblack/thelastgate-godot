@@ -60,7 +60,6 @@ theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="Frame/Layout/TitleBar/Row" unique_id=1489847499]
 layout_mode = 2
-mouse_filter = 2
 size_flags_horizontal = 3
 text = "The Last Gate"
 script = ExtResource("7_label")
@@ -69,17 +68,15 @@ Colour = 9
 [node name="Version" type="Label" parent="Frame/Layout/TitleBar/Row" unique_id=1946837192]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
 text = "Client Version RC"
 script = ExtResource("7_label")
 Colour = 10
 
 [node name="Body" type="Container" parent="Frame/Layout" unique_id=2146445860]
 layout_mode = 2
-mouse_filter = 2
 size_flags_vertical = 3
+mouse_filter = 2
 script = ExtResource("6_panel")
-Fill = 0
 Padding = 16
 
 [node name="Columns" type="HBoxContainer" parent="Frame/Layout/Body" unique_id=320410946]
@@ -89,10 +86,10 @@ theme_override_constants/separation = 40
 
 [node name="Left" type="VBoxContainer" parent="Frame/Layout/Body/Columns" unique_id=1998632805]
 layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 1.2
+mouse_filter = 2
+theme_override_constants/separation = 6
 
 [node name="CharacterHeading" parent="Frame/Layout/Body/Columns/Left" unique_id=579499921 instance=ExtResource("12_heading")]
 layout_mode = 2
@@ -101,16 +98,13 @@ Text = "Character"
 [node name="Form" type="GridContainer" parent="Frame/Layout/Body/Columns/Left" unique_id=2021583681]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 5
 columns = 2
 
 [node name="AccountCaption" type="Label" parent="Frame/Layout/Body/Columns/Left/Form" unique_id=1390703502]
-layout_mode = 2
-mouse_filter = 2
 custom_minimum_size = Vector2(90, 0)
-size_flags_vertical = 4
+layout_mode = 2
 text = "Account"
 script = ExtResource("7_label")
 Colour = 10
@@ -123,8 +117,6 @@ theme_override_constants/separation = 8
 [node name="AccountName" type="Label" parent="Frame/Layout/Body/Columns/Left/Form/Account" unique_id=1295201396]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
-size_flags_vertical = 4
 text = "New Account"
 script = ExtResource("7_label")
 
@@ -136,43 +128,38 @@ size_flags_vertical = 4
 Caption = "Create new account"
 
 [node name="NameCaption" type="Label" parent="Frame/Layout/Body/Columns/Left/Form" unique_id=1782281530]
-layout_mode = 2
-mouse_filter = 2
 custom_minimum_size = Vector2(90, 0)
-size_flags_vertical = 4
+layout_mode = 2
 text = "Name"
 script = ExtResource("7_label")
 Colour = 10
 
 [node name="NameField" parent="Frame/Layout/Body/Columns/Left/Form" unique_id=1329582151 instance=ExtResource("10_field")]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
 size_flags_horizontal = 0
 max_length = 79
 
 [node name="PasswordCaption" type="Label" parent="Frame/Layout/Body/Columns/Left/Form" unique_id=1276416139]
-layout_mode = 2
-mouse_filter = 2
 custom_minimum_size = Vector2(90, 0)
-size_flags_vertical = 4
+layout_mode = 2
 text = "Password"
 script = ExtResource("7_label")
 Colour = 10
 
 [node name="PasswordField" parent="Frame/Layout/Body/Columns/Left/Form" unique_id=1909043942 instance=ExtResource("10_field")]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
 size_flags_horizontal = 0
 placeholder_text = "Type your password"
 max_length = 14
 secret = true
 
 [node name="DescriptionCaption" type="Label" parent="Frame/Layout/Body/Columns/Left/Form" unique_id=1668820540]
-layout_mode = 2
-mouse_filter = 2
 custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
 size_flags_vertical = 0
 text = "Description"
 script = ExtResource("7_label")
@@ -180,133 +167,111 @@ Colour = 10
 
 [node name="DescriptionField" parent="Frame/Layout/Body/Columns/Left/Form" unique_id=1767676916 instance=ExtResource("11_textbox")]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(300, 46)
+layout_mode = 2
 size_flags_horizontal = 0
-wrap_mode = 1
 
 [node name="Facts" type="GridContainer" parent="Frame/Layout/Body/Columns/Left" unique_id=1749515103]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 3
 columns = 4
 
 [node name="ClassCaption" type="Label" parent="Frame/Layout/Body/Columns/Left/Facts" unique_id=1154209172]
-layout_mode = 2
-mouse_filter = 2
 custom_minimum_size = Vector2(90, 0)
-size_flags_vertical = 4
+layout_mode = 2
 text = "Class"
 script = ExtResource("7_label")
 Colour = 10
 
 [node name="Class" type="HBoxContainer" parent="Frame/Layout/Body/Columns/Left/Facts" unique_id=1712815966]
+custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
-custom_minimum_size = Vector2(130, 0)
 
 [node name="ClassPicker" parent="Frame/Layout/Body/Columns/Left/Facts/Class" unique_id=1760161149 instance=ExtResource("13_picker")]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
 
 [node name="ClassText" type="Label" parent="Frame/Layout/Body/Columns/Left/Facts/Class" unique_id=1359543923]
 unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
 visible = false
-size_flags_vertical = 4
-text = ""
+layout_mode = 2
 script = ExtResource("7_label")
 
 [node name="GameModeCaption" type="Label" parent="Frame/Layout/Body/Columns/Left/Facts" unique_id=1047244293]
-layout_mode = 2
-mouse_filter = 2
 custom_minimum_size = Vector2(90, 0)
-size_flags_vertical = 4
+layout_mode = 2
 text = "Game mode"
 script = ExtResource("7_label")
 Colour = 10
 
 [node name="GameMode" type="HBoxContainer" parent="Frame/Layout/Body/Columns/Left/Facts" unique_id=615254513]
+custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
-custom_minimum_size = Vector2(130, 0)
 
 [node name="GameModePicker" parent="Frame/Layout/Body/Columns/Left/Facts/GameMode" unique_id=105443529 instance=ExtResource("13_picker")]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
 
 [node name="GameModeText" type="Label" parent="Frame/Layout/Body/Columns/Left/Facts/GameMode" unique_id=1418993654]
 unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
 visible = false
-size_flags_vertical = 4
-text = ""
+layout_mode = 2
 script = ExtResource("7_label")
 
 [node name="BodyCaption" type="Label" parent="Frame/Layout/Body/Columns/Left/Facts" unique_id=273352760]
-layout_mode = 2
-mouse_filter = 2
 custom_minimum_size = Vector2(90, 0)
-size_flags_vertical = 4
+layout_mode = 2
 text = "Body"
 script = ExtResource("7_label")
 Colour = 10
 
 [node name="Body" type="HBoxContainer" parent="Frame/Layout/Body/Columns/Left/Facts" unique_id=337804922]
+custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
-custom_minimum_size = Vector2(130, 0)
 
 [node name="BodyPicker" parent="Frame/Layout/Body/Columns/Left/Facts/Body" unique_id=716843656 instance=ExtResource("13_picker")]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
 
 [node name="BodyText" type="Label" parent="Frame/Layout/Body/Columns/Left/Facts/Body" unique_id=1853981654]
 unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
 visible = false
-size_flags_vertical = 4
-text = ""
+layout_mode = 2
 script = ExtResource("7_label")
 
 [node name="SeasonCaption" type="Label" parent="Frame/Layout/Body/Columns/Left/Facts" unique_id=310564253]
-layout_mode = 2
-mouse_filter = 2
 custom_minimum_size = Vector2(90, 0)
-size_flags_vertical = 4
+layout_mode = 2
 text = "Season"
 script = ExtResource("7_label")
 Colour = 10
 
 [node name="Season" type="HBoxContainer" parent="Frame/Layout/Body/Columns/Left/Facts" unique_id=1065626409]
+custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
-custom_minimum_size = Vector2(130, 0)
 
 [node name="SeasonPicker" parent="Frame/Layout/Body/Columns/Left/Facts/Season" unique_id=124672076 instance=ExtResource("13_picker")]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
 
 [node name="SeasonText" type="Label" parent="Frame/Layout/Body/Columns/Left/Facts/Season" unique_id=1849689547]
 unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
 visible = false
-size_flags_vertical = 4
-text = ""
+layout_mode = 2
 script = ExtResource("7_label")
 
 [node name="Gap" type="Control" parent="Frame/Layout/Body/Columns/Left" unique_id=2013329923]
@@ -320,8 +285,8 @@ Text = "Previous characters"
 
 [node name="List" type="Container" parent="Frame/Layout/Body/Columns/Left" unique_id=1152882747]
 layout_mode = 2
-mouse_filter = 2
 size_flags_vertical = 3
+mouse_filter = 2
 script = ExtResource("6_panel")
 Fill = 2
 Profile = "G"
@@ -337,9 +302,9 @@ ScrollRows = true
 
 [node name="Right" type="VBoxContainer" parent="Frame/Layout/Body/Columns" unique_id=774810503]
 layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 6
-size_flags_horizontal = 3
 
 [node name="OptionsHeading" parent="Frame/Layout/Body/Columns/Right" unique_id=551454016 instance=ExtResource("12_heading")]
 layout_mode = 2
@@ -348,31 +313,26 @@ Text = "Options"
 [node name="Options" type="GridContainer" parent="Frame/Layout/Body/Columns/Right" unique_id=953017878]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 5
 columns = 2
 
 [node name="WindowCaption" type="Label" parent="Frame/Layout/Body/Columns/Right/Options" unique_id=640120286]
-layout_mode = 2
-mouse_filter = 2
 custom_minimum_size = Vector2(90, 0)
-size_flags_vertical = 4
+layout_mode = 2
 text = "Window"
 script = ExtResource("7_label")
 Colour = 10
 
 [node name="WindowPicker" parent="Frame/Layout/Body/Columns/Right/Options" unique_id=846589540 instance=ExtResource("13_picker")]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
 size_flags_horizontal = 0
 
 [node name="VolumeCaption" type="Label" parent="Frame/Layout/Body/Columns/Right/Options" unique_id=2095693702]
-layout_mode = 2
-mouse_filter = 2
 custom_minimum_size = Vector2(90, 0)
-size_flags_vertical = 4
+layout_mode = 2
 text = "Volume"
 script = ExtResource("7_label")
 Colour = 10
@@ -384,18 +344,82 @@ theme_override_constants/separation = 8
 
 [node name="VolumeSlider" parent="Frame/Layout/Body/Columns/Right/Options/Volume" unique_id=1829016176 instance=ExtResource("14_slider")]
 unique_name_in_owner = true
-layout_mode = 2
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 2
+auto_translate_mode = 0
+editor_description = ""
+visible = true
+modulate = Color(1, 1, 1, 1)
+self_modulate = Color(1, 1, 1, 1)
+show_behind_parent = false
+top_level = false
+clip_children = 0
+oversampling_with_scale = 0
+light_mask = 1
+visibility_layer = 1
+z_index = 0
+z_as_relative = true
+y_sort_enabled = false
+texture_filter = 0
+texture_repeat = 0
+material = null
+use_parent_material = false
 custom_minimum_size = Vector2(150, 11)
-size_flags_vertical = 4
+custom_maximum_size = Vector2(-1, -1)
+propagate_maximum_size = false
+clip_contents = false
+layout_mode = 2
+size_flags_stretch_ratio = 1.0
+offset_transform_enabled = false
+offset_transform_position = Vector2(0, 0)
+offset_transform_position_ratio = Vector2(0, 0)
+offset_transform_scale = Vector2(1, 1)
+offset_transform_rotation = 0.0
+offset_transform_pivot = Vector2(0, 0)
+offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+offset_transform_visual_only = true
+localize_numeral_system = true
+layout_direction = 0
+translation_context = &""
+tooltip_text = ""
+tooltip_auto_translate_mode = 0
+focus_neighbor_left = NodePath("")
+focus_neighbor_top = NodePath("")
+focus_neighbor_right = NodePath("")
+focus_neighbor_bottom = NodePath("")
+focus_next = NodePath("")
+focus_previous = NodePath("")
+focus_mode = 0
+focus_behavior_recursive = 0
+mouse_filter = 0
+mouse_behavior_recursive = 0
+mouse_force_pass_scroll_events = true
+mouse_default_cursor_shape = 0
+accessibility_name = ""
+accessibility_description = ""
+accessibility_live = 0
+accessibility_controls_nodes = Array[NodePath]([])
+accessibility_described_by_nodes = Array[NodePath]([])
+accessibility_labeled_by_nodes = Array[NodePath]([])
+accessibility_flow_to_nodes = Array[NodePath]([])
+theme = null
+theme_type_variation = &""
+min_value = 0.0
 max_value = 10.0
 step = 1.0
+page = 0.0
 value = 10.0
+exp_edit = false
+rounded = false
+allow_greater = false
+allow_lesser = false
 
 [node name="VolumeValue" type="Label" parent="Frame/Layout/Body/Columns/Right/Options/Volume" unique_id=908193637]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
-size_flags_vertical = 4
 text = "10"
 script = ExtResource("7_label")
 
@@ -456,6 +480,13 @@ size_flags_horizontal = 0
 size_flags_vertical = 4
 Caption = "Clear saved map data"
 
+[node name="ClearSeenItemsButton" parent="Frame/Layout/Body/Columns/Right/Map" unique_id=1588203417 instance=ExtResource("8_button")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+Caption = "Clear seen items"
+
 [node name="Gap2" type="Control" parent="Frame/Layout/Body/Columns/Right" unique_id=717620462]
 custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
@@ -467,8 +498,8 @@ Text = "Update notes"
 
 [node name="Notes" type="Container" parent="Frame/Layout/Body/Columns/Right" unique_id=402555436]
 layout_mode = 2
-mouse_filter = 2
 size_flags_vertical = 3
+mouse_filter = 2
 script = ExtResource("6_panel")
 Fill = 2
 Profile = "G"
@@ -478,7 +509,6 @@ Padding = 6
 unique_name_in_owner = true
 layout_mode = 2
 bbcode_enabled = true
-scroll_active = true
 
 [node name="Footer" type="Container" parent="Frame/Layout" unique_id=1484686813]
 layout_mode = 2
@@ -540,17 +570,14 @@ Caption = "Exit"
 
 [node name="Prompt" parent="." unique_id=880701006 instance=ExtResource("16_prompt")]
 unique_name_in_owner = true
-visible = false
 layout_mode = 1
 
 [node name="UpdateWindow" parent="." unique_id=1090145697 instance=ExtResource("3_update_window")]
 unique_name_in_owner = true
-visible = false
 layout_mode = 1
 
 [node name="RollbackWindow" parent="." unique_id=1006705172 instance=ExtResource("5_rollback_window")]
 unique_name_in_owner = true
-visible = false
 layout_mode = 1
 
 [node name="LoadDialog" type="FileDialog" parent="." unique_id=294742841]

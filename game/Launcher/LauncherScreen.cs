@@ -9,6 +9,7 @@ using TheLastGate.Characters;
 using TheLastGate.Config;
 using TheLastGate.Game;
 using TheLastGate.Hud;
+using TheLastGate.Items;
 using TheLastGate.Map;
 using TheLastGate.Net;
 using TheLastGate.Procedural;
@@ -24,6 +25,8 @@ public partial class LauncherScreen : Control
     private const int WindowedChoice = 1;
     private const string ClearMapText = "Clear saved map data";
     private const string ConfirmClearMapText = "Click again to clear the map";
+    private const string ClearSeenItemsText = "Clear seen items";
+    private const string ConfirmClearSeenItemsText = "Click again to clear seen items";
 
     private static readonly CharacterClass[] NewClasses =
         [CharacterClass.Templar, CharacterClass.Mercenary, CharacterClass.Harakim];
@@ -41,7 +44,9 @@ public partial class LauncherScreen : Control
     private ProceduralPicker classPicker = null!;
     private Label classText = null!;
     private ProceduralButton clearMapButton = null!;
+    private ProceduralButton clearSeenItemsButton = null!;
     private bool confirmingClearMap;
+    private bool confirmingClearSeenItems;
     private TextEdit descriptionField = null!;
     private ProceduralPicker gameModePicker = null!;
     private Label gameModeText = null!;
@@ -135,6 +140,7 @@ public partial class LauncherScreen : Control
         volumeSlider = GetNode<ProceduralSlider>("%VolumeSlider");
         volumeValue = GetNode<Label>("%VolumeValue");
         clearMapButton = GetNode<ProceduralButton>("%ClearMapButton");
+        clearSeenItemsButton = GetNode<ProceduralButton>("%ClearSeenItemsButton");
         prompt = GetNode<LauncherPrompt>("%Prompt");
         loadDialog = GetNode<FileDialog>("%LoadDialog");
         saveDialog = GetNode<FileDialog>("%SaveDialog");
@@ -156,6 +162,8 @@ public partial class LauncherScreen : Control
         Button("%OpenOverridesFolderButton").Pressed += () => OpenFolder(DataPaths.PlayerOverrides());
         clearMapButton.Pressed += OnClearMapPressed;
         clearMapButton.GetNode<Control>("Click").MouseExited += () => ShowClearMapConfirming(false);
+        clearSeenItemsButton.Pressed += OnClearSeenItemsPressed;
+        clearSeenItemsButton.GetNode<Control>("Click").MouseExited += () => ShowClearSeenItemsConfirming(false);
 
         nameField.TextChanged += OnNameChanged;
         descriptionField.TextChanged += OnDescriptionChanged;
@@ -579,6 +587,32 @@ public partial class LauncherScreen : Control
         clearMapButton.Caption = confirming ? ConfirmClearMapText : ClearMapText;
         clearMapButton.GetNode<Control>("Click").TooltipText = confirming
             ? $"Every area explored on {ServerLabel}, by all of your characters, will be forgotten."
+            : "";
+    }
+
+    private void OnClearSeenItemsPressed()
+    {
+        if (!confirmingClearSeenItems)
+        {
+            ShowClearSeenItemsConfirming(true);
+            return;
+        }
+
+        ShowClearSeenItemsConfirming(false);
+        prompt.Tell(
+            "FYI",
+            SeenItemsKeeper.ClearSaved(settings.Server)
+                ? $"Seen items for {ServerLabel} have been cleared."
+                : $"Could not clear the seen items for {ServerLabel}.");
+    }
+
+    private void ShowClearSeenItemsConfirming(bool confirming)
+    {
+        confirmingClearSeenItems = confirming;
+        clearSeenItemsButton.Warning = confirming;
+        clearSeenItemsButton.Caption = confirming ? ConfirmClearSeenItemsText : ClearSeenItemsText;
+        clearSeenItemsButton.GetNode<Control>("Click").TooltipText = confirming
+            ? $"Every item seen on {ServerLabel}, by all of your characters, will be forgotten."
             : "";
     }
 

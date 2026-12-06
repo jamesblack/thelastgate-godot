@@ -61,6 +61,8 @@ public sealed class ItemLooks
 
     public bool Enabled { get; set; } = true;
 
+    public event Action<ItemLook>? LookKept;
+
     public ItemLook? Held(int sprite)
     {
         if (held.Sprite != sprite)
@@ -314,7 +316,7 @@ public sealed class ItemLooks
         {
             if (reply.Shared.Count > 0)
             {
-                slot.Keep(reply.Shared, tick);
+                Keep(slot, reply.Shared);
             }
             else
             {
@@ -331,7 +333,7 @@ public sealed class ItemLooks
         if (heldSprite == 0 && SlotFor(look.Kind, look.Index) is { } slot && slot.Sprite == look.Sprite
             && look.Sprite != 0)
         {
-            slot.Keep(lines, tick);
+            Keep(slot, lines);
         }
     }
 
@@ -348,7 +350,13 @@ public sealed class ItemLooks
             return;
         }
 
-        held.Keep(lines, tick);
+        Keep(held, lines);
+    }
+
+    private void Keep(Slot slot, IReadOnlyList<LogLine> lines)
+    {
+        var look = slot.Keep(lines, tick);
+        LookKept?.Invoke(look);
     }
 
     private void Abandon()
@@ -476,12 +484,14 @@ public sealed class ItemLooks
 
         public Slot Copy() => (Slot)MemberwiseClone();
 
-        public void Keep(IReadOnlyList<LogLine> lines, int tick)
+        public ItemLook Keep(IReadOnlyList<LogLine> lines, int tick)
         {
-            Text = new ItemLook(lines, ItemDetailsParser.Parse(lines));
+            var look = new ItemLook(lines, ItemDetailsParser.Parse(lines));
+            Text = look;
             ReadyTick = tick;
             State = SlotState.Ready;
             Failures = 0;
+            return look;
         }
 
         public void TakeOver(Slot origin)

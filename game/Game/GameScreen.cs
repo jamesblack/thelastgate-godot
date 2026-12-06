@@ -11,6 +11,7 @@ using TheLastGate.Characters;
 using TheLastGate.Config;
 using TheLastGate.Hud;
 using TheLastGate.Hud.Depot;
+using TheLastGate.Items;
 using TheLastGate.Macros;
 using TheLastGate.Map;
 using TheLastGate.Net;
@@ -55,6 +56,7 @@ public partial class GameScreen : Control
     private TickPlayback playback = null!;
     private TickProcessor processor = null!;
     private ScreenGammaLayer? screenGamma;
+    private SeenItemsKeeper? seenItems;
     private Action<byte[]> sendUserData = null!;
     private HashSet<AccessibilityOption> shownAccessibility = [];
     private SoundEffects soundEffects = null!;
@@ -82,6 +84,7 @@ public partial class GameScreen : Control
         connection = startedLogin.Connection;
         CursorShapes.Register(ClientSettings.Load().CursorScale);
         OpenExploredMap();
+        OpenSeenItems();
         AddWorldView();
         playback = new TickPlayback(pacer);
         processor = new TickProcessor(gameState);
@@ -103,6 +106,7 @@ public partial class GameScreen : Control
 
         SaveMapsWhenTheConnectionEnds();
         exploredMap?.Advance(TimeSpan.FromSeconds(delta));
+        seenItems?.Advance(TimeSpan.FromSeconds(delta));
 
         if (!newCharacterSaved && connection.State == ConnectionState.Connected
             && login.Handshake.CreatedKey is { } createdKey)
@@ -159,6 +163,7 @@ public partial class GameScreen : Control
         exploredMap?.Save();
         mapNotes?.Save();
         depots?.Save();
+        seenItems?.Save();
         CursorShapes.Clear();
         connection?.Dispose();
         sprites?.Dispose();
@@ -174,6 +179,13 @@ public partial class GameScreen : Control
         mapNotes = new ServerFile<NoteSet>(login.Server);
     }
 
+    private void OpenSeenItems()
+    {
+        var keeper = new SeenItemsKeeper(login.Server);
+        gameState.ItemLooks.LookKept += look => keeper.See(look, DateTimeOffset.UtcNow);
+        seenItems = keeper;
+    }
+
     // The current client saves its maps when the connection fails, in case the game is closed straight after.
     private void SaveMapsWhenTheConnectionEnds()
     {
@@ -184,6 +196,7 @@ public partial class GameScreen : Control
             exploredMap?.Save();
             mapNotes?.Save();
             depots?.Save();
+            seenItems?.Save();
         }
 
         lastConnectionState = connectionState;
