@@ -25,7 +25,7 @@ public class SeenItemKeyTests
     [Fact]
     public void For_SameContent_GivesTheSameKey()
     {
-        var later = Sword with { Blessings = ["Gorn"], FirstSeen = Evening, LastSeen = Evening };
+        var later = Sword with { Blessings = ["Gorn"], FirstSeen = Evening, LastSeen = Evening, Sprite = 1234 };
 
         Assert.Equal(SeenItemKey.For(Sword), SeenItemKey.For(later));
     }

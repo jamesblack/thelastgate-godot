@@ -32,7 +32,7 @@ public sealed partial class SeenItemLog
 
     public bool Changed { get; private set; }
 
-    public bool Record(ItemDetails details, IReadOnlyList<LogLine> lines, DateTimeOffset now)
+    public bool Record(ItemDetails details, IReadOnlyList<LogLine> lines, int sprite, DateTimeOffset now)
     {
         if (details.Stats.Count == 0 || details.SoulstoneTable || details.ModsApplied != ItemModsApplied.None)
         {
@@ -46,7 +46,7 @@ public sealed partial class SeenItemLog
         }
         else
         {
-            AddPlain(Plain(details, lines, description, now), now);
+            AddPlain(Plain(details, lines, description, sprite, now), now);
         }
 
         Changed = true;
@@ -95,7 +95,7 @@ public sealed partial class SeenItemLog
     {
         if (byKey.TryGetValue(item.Key, out var existing))
         {
-            Add(existing with { LastSeen = now });
+            Add(existing with { LastSeen = now, Sprite = item.Sprite });
             return;
         }
 
@@ -118,6 +118,7 @@ public sealed partial class SeenItemLog
         ItemDetails details,
         IReadOnlyList<LogLine> lines,
         string description,
+        int sprite,
         DateTimeOffset now)
     {
         var item = new SeenItem(
@@ -139,7 +140,8 @@ public sealed partial class SeenItemLog
             CanBe(details.ModsPossible),
             [],
             now,
-            now);
+            now,
+            sprite);
         return item with { Key = SeenItemKey.For(item) };
     }
 

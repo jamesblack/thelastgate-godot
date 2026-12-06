@@ -182,7 +182,7 @@ public partial class GameScreen : Control
     private void OpenSeenItems()
     {
         var keeper = new SeenItemsKeeper(login.Server);
-        gameState.ItemLooks.LookKept += look => keeper.See(look, DateTimeOffset.UtcNow);
+        gameState.ItemLooks.LookKept += (look, sprite) => keeper.See(look, sprite, DateTimeOffset.UtcNow);
         seenItems = keeper;
     }
 

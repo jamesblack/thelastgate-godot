@@ -13,7 +13,8 @@ public sealed class SeenItemsKeeper(ServerAddress server)
 
     public static bool ClearSaved(ServerAddress server) => ServerFile<SeenItems>.WriteEmpty(server);
 
-    public void See(ItemLook look, DateTimeOffset now) => file.Data.Log.Record(look.Details, look.Lines, now);
+    public void See(ItemLook look, int sprite, DateTimeOffset now) =>
+        file.Data.Log.Record(look.Details, look.Lines, sprite, now);
 
     public void Advance(TimeSpan elapsed)
     {

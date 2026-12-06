@@ -27,7 +27,8 @@ public class SeenItemsTests
         ["CanWhetstone", "CanSoulstone"],
         ["Gorn", "Kwai"],
         Morning,
-        Evening);
+        Evening,
+        1234);
 
     private static readonly SeenItem Placeholder = new(
         "axe-key",
@@ -68,6 +69,15 @@ public class SeenItemsTests
     public void FromBytes_NotJson_IsNull()
     {
         AssertThat(SeenItems.FromBytes(Encoding.UTF8.GetBytes("not json"))).IsNull();
+    }
+
+    [TestCase]
+    public void FromBytes_AnItemWithoutASprite_LoadsWithNone()
+    {
+        var loaded = SeenItems.FromBytes(Bytes(ItemsJson(Sword, "sprite")));
+
+        AssertThat(loaded).IsNotNull();
+        AssertThat(loaded!.Log.Items[0].Sprite).IsNull();
     }
 
     [TestCase]
@@ -115,6 +125,7 @@ public class SeenItemsTests
                 Stats = [new ItemStat("Weapon Value", ItemStatKind.Plain, 30, 30)],
             },
             [],
+            1234,
             Morning);
         AssertThat(file.Changed).IsTrue();
 
@@ -147,5 +158,6 @@ public class SeenItemsTests
         AssertThat(actual.FirstSeen).IsEqual(expected.FirstSeen);
         AssertThat(actual.FirstSeen.Offset).IsEqual(expected.FirstSeen.Offset);
         AssertThat(actual.LastSeen).IsEqual(expected.LastSeen);
+        AssertThat(actual.Sprite == expected.Sprite).IsTrue();
     }
 }

@@ -16,4 +16,5 @@ public sealed record SeenItem(
     IReadOnlyList<string> CanBe,
     IReadOnlyList<string> Blessings,
     DateTimeOffset FirstSeen,
-    DateTimeOffset LastSeen);
+    DateTimeOffset LastSeen,
+    int? Sprite = null);

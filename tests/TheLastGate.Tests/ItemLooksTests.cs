@@ -241,7 +241,9 @@ public class ItemLooksTests
 
         Answer(Header, Description);
 
-        Assert.Equal([Header, Description], Assert.Single(kept).Lines);
+        var (look, sprite) = Assert.Single(kept);
+        Assert.Equal([Header, Description], look.Lines);
+        Assert.Equal(Sword, sprite);
     }
 
     [Fact]
@@ -253,7 +255,9 @@ public class ItemLooksTests
 
         SendAndAnswer(RightClick(5), Header, Description, Identified);
 
-        Assert.Equal([Header, Description, Identified], Assert.Single(kept).Lines);
+        var (look, sprite) = Assert.Single(kept);
+        Assert.Equal([Header, Description, Identified], look.Lines);
+        Assert.Equal(Sword, sprite);
     }
 
     [Fact]
@@ -264,7 +268,9 @@ public class ItemLooksTests
 
         UseSkillAndAnswer(IdentifySkill, Header, Identified);
 
-        Assert.Equal([Header, Identified], Assert.Single(kept).Lines);
+        var (look, sprite) = Assert.Single(kept);
+        Assert.Equal([Header, Identified], look.Lines);
+        Assert.Equal(Sword, sprite);
     }
 
     [Fact]
@@ -629,10 +635,10 @@ public class ItemLooksTests
 
     private static byte[] GearLook(int slot) => InventoryPackets.For(InventoryAction.LookAtGear, slot, 0);
 
-    private List<ItemLook> KeptLooks()
+    private List<(ItemLook Look, int Sprite)> KeptLooks()
     {
-        var kept = new List<ItemLook>();
-        looks.LookKept += kept.Add;
+        var kept = new List<(ItemLook Look, int Sprite)>();
+        looks.LookKept += (look, sprite) => kept.Add((look, sprite));
         return kept;
     }
 

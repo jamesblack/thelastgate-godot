@@ -11,6 +11,8 @@ public class SeenItemLogTests
     private const string TableHeader = "Stat              Passiv   Active   Requi";
     private const string SwordDescription = "A sword made of titanium.";
     private const string OsirisBlessing = " It has been blessed by the god Osiris.";
+    private const int SwordSprite = 1234;
+    private const int GornSwordSprite = 3727;
 
     private static readonly DateTimeOffset Morning = new(2026, 12, 5, 9, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset Noon = new(2026, 12, 5, 12, 0, 0, TimeSpan.Zero);
@@ -116,7 +118,7 @@ public class SeenItemLogTests
         Record(Sword(extra: [Line(LogFont.Blue, "Season 3 item.")]), Morning);
         var plain = new SeenItemLog();
         var (details, lines) = Sword();
-        plain.Record(details, lines, Morning);
+        plain.Record(details, lines, SwordSprite, Morning);
 
         var item = Assert.Single(log.Items);
         Assert.Empty(item.OtherLines);
@@ -155,6 +157,48 @@ public class SeenItemLogTests
             Evening);
 
         Assert.Equal(["Osiris"], Assert.Single(log.Items).Blessings);
+    }
+
+    [Fact]
+    public void Record_PlainItem_KeepsItsSprite()
+    {
+        Record(Sword(), Morning);
+
+        Assert.Equal(SwordSprite, Assert.Single(log.Items).Sprite);
+    }
+
+    [Fact]
+    public void Record_SameItemWithAnotherSprite_KeepsTheLatestAndTheKey()
+    {
+        Record(Sword(), Morning);
+        var key = Assert.Single(log.Items).Key;
+
+        Record(Sword(), Evening, 1235);
+
+        var item = Assert.Single(log.Items);
+        Assert.Equal(1235, item.Sprite);
+        Assert.Equal(key, item.Key);
+    }
+
+    [Fact]
+    public void Record_GodWeapon_LeavesThePlainSpriteAlone()
+    {
+        Record(Sword(), Morning);
+
+        Record(Sword("Gorn's Titanium Sword", weaponValue: 34), Evening, GornSwordSprite);
+
+        Assert.Equal(SwordSprite, Assert.Single(log.Items).Sprite);
+    }
+
+    [Fact]
+    public void Record_Placeholder_HasNoSpriteUntilAPlainCopy()
+    {
+        Record(Sword("Gorn's Titanium Sword", weaponValue: 34), Morning, GornSwordSprite);
+        Assert.Null(Assert.Single(log.Items).Sprite);
+
+        Record(Sword(), Evening);
+
+        Assert.Equal(SwordSprite, Assert.Single(log.Items).Sprite);
     }
 
     [Theory]
@@ -262,7 +306,11 @@ public class SeenItemLogTests
             OtherLines = [8],
         };
 
-        log.Record(details, [Line(LogFont.Lime, "Titanium Sword:"), Line(LogFont.Yellow, "A sword.")], Morning);
+        log.Record(
+            details,
+            [Line(LogFont.Lime, "Titanium Sword:"), Line(LogFont.Yellow, "A sword.")],
+            SwordSprite,
+            Morning);
 
         var item = Assert.Single(log.Items);
         Assert.Equal("", item.Description);
@@ -305,8 +353,11 @@ public class SeenItemLogTests
         Assert.False(reloaded.Changed);
     }
 
-    private bool Record((ItemDetails Details, IReadOnlyList<LogLine> Lines) look, DateTimeOffset now) =>
-        log.Record(look.Details, look.Lines, now);
+    private bool Record(
+        (ItemDetails Details, IReadOnlyList<LogLine> Lines) look,
+        DateTimeOffset now,
+        int sprite = SwordSprite) =>
+        log.Record(look.Details, look.Lines, sprite, now);
 
     private static (ItemDetails Details, IReadOnlyList<LogLine> Lines) Sword(
         string name = "Titanium Sword",

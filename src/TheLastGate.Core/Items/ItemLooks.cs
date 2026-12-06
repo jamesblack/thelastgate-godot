@@ -61,7 +61,7 @@ public sealed class ItemLooks
 
     public bool Enabled { get; set; } = true;
 
-    public event Action<ItemLook>? LookKept;
+    public event Action<ItemLook, int>? LookKept;
 
     public ItemLook? Held(int sprite)
     {
@@ -356,7 +356,7 @@ public sealed class ItemLooks
     private void Keep(Slot slot, IReadOnlyList<LogLine> lines)
     {
         var look = slot.Keep(lines, tick);
-        LookKept?.Invoke(look);
+        LookKept?.Invoke(look, slot.Sprite);
     }
 
     private void Abandon()
