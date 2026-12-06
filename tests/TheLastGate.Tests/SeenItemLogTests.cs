@@ -353,6 +353,51 @@ public class SeenItemLogTests
         Assert.False(reloaded.Changed);
     }
 
+    [Fact]
+    public void Record_GeneratedWeapon_KeepsItsPrefixBaseNameAndSuffix()
+    {
+        Record(Sword("Bear's Damascus Dual-Sword of Braveness"), Morning);
+
+        var sword = Assert.Single(log.Items);
+        Assert.Equal("Bear's", sword.Prefix);
+        Assert.Equal("Damascus Dual-Sword", sword.BaseName);
+        Assert.Equal("of Braveness", sword.Suffix);
+    }
+
+    [Fact]
+    public void Record_PlainItem_HasItsWholeNameAsTheBase()
+    {
+        Record(Sword(), Morning);
+
+        var sword = Assert.Single(log.Items);
+        Assert.Equal("", sword.Prefix);
+        Assert.Equal("Titanium Sword", sword.BaseName);
+        Assert.Equal("", sword.Suffix);
+    }
+
+    [Fact]
+    public void Record_GodWeaponBeforeAnyPlain_GivesThePlaceholderItsBaseName()
+    {
+        Record(Sword("Gorn's Titanium Sword", weaponValue: 34), Morning);
+
+        Assert.Equal("Titanium Sword", Assert.Single(log.Items).BaseName);
+    }
+
+    [Fact]
+    public void Constructor_RecordSavedWithoutNameParts_SplitsItsName()
+    {
+        Record(Sword("Bear's Damascus Dual-Sword of Braveness"), Morning);
+        var saved = log.Items.Select(item => item with { Prefix = null, BaseName = null, Suffix = null }).ToList();
+
+        var reloaded = new SeenItemLog(saved);
+
+        var sword = Assert.Single(reloaded.Items);
+        Assert.Equal("Bear's", sword.Prefix);
+        Assert.Equal("Damascus Dual-Sword", sword.BaseName);
+        Assert.Equal("of Braveness", sword.Suffix);
+        Assert.Equal(log.Items[0].Key, sword.Key);
+    }
+
     private bool Record(
         (ItemDetails Details, IReadOnlyList<LogLine> Lines) look,
         DateTimeOffset now,

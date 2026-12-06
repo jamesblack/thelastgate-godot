@@ -31,6 +31,14 @@ public class SeenItemKeyTests
     }
 
     [Fact]
+    public void For_LeavesOutTheNameParts()
+    {
+        var split = Sword with { Prefix = "Godly", BaseName = "Titanium Sword", Suffix = "of Nothing" };
+
+        Assert.Equal(SeenItemKey.For(Sword), SeenItemKey.For(split));
+    }
+
+    [Fact]
     public void For_IsLowercaseHexSha256OfTheCanonicalString()
     {
         const string canonical =

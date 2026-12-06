@@ -81,6 +81,32 @@ public class SeenItemsTests
     }
 
     [TestCase]
+    public void ToBytes_ThenFromBytes_KeepsTheNameParts()
+    {
+        var generated = Sword with { Key = "generated-key", Name = "Bear's Damascus Dual-Sword of Braveness" };
+
+        var loaded = SeenItems.FromBytes(With(generated).ToBytes())!.Log.Items[0];
+
+        AssertThat(loaded.Prefix).IsEqual("Bear's");
+        AssertThat(loaded.BaseName).IsEqual("Damascus Dual-Sword");
+        AssertThat(loaded.Suffix).IsEqual("of Braveness");
+    }
+
+    [TestCase]
+    public void FromBytes_AnItemSavedWithoutNameParts_SplitsItsName()
+    {
+        var generated = Sword with { Key = "generated-key", Name = "Bear's Damascus Dual-Sword of Braveness" };
+        var json = ItemsJson(generated, "prefix", "baseName", "suffix");
+
+        var loaded = SeenItems.FromBytes(Bytes(json))!.Log.Items[0];
+
+        AssertThat(loaded.Prefix).IsEqual("Bear's");
+        AssertThat(loaded.BaseName).IsEqual("Damascus Dual-Sword");
+        AssertThat(loaded.Suffix).IsEqual("of Braveness");
+        AssertThat(loaded.Key).IsEqual("generated-key");
+    }
+
+    [TestCase]
     public void FromBytes_ANullItem_IsNull()
     {
         AssertThat(SeenItems.FromBytes(Bytes("{\"version\":1,\"data\":{\"items\":[null]}}"))).IsNull();
@@ -137,10 +163,15 @@ public class SeenItemsTests
 
     private static byte[] Bytes(string json) => Encoding.UTF8.GetBytes(json);
 
-    private static string ItemsJson(SeenItem item, string droppedField)
+    private static string ItemsJson(SeenItem item, params string[] droppedFields)
     {
         var document = JsonNode.Parse(With(item).ToBytes())!;
-        document["data"]!["items"]![0]!.AsObject().Remove(droppedField);
+        var saved = document["data"]!["items"]![0]!.AsObject();
+        foreach (var field in droppedFields)
+        {
+            AssertThat(saved.Remove(field)).IsTrue();
+        }
+
         return document.ToJsonString();
     }
 

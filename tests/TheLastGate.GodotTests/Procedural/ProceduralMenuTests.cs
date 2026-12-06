@@ -168,6 +168,71 @@ public class ProceduralMenuTests
         window.Free();
     }
 
+    [TestCase]
+    public void WithoutARowLimit_ShowsEveryRowWithoutScrolling()
+    {
+        AddRows(15);
+
+        menu.Popup(new Vector2(10, 10));
+
+        AssertThat(Scroll().VerticalScrollMode).IsEqual(ScrollContainer.ScrollMode.Disabled);
+        AssertThat(Scroll().CustomMinimumSize.Y).IsEqual(RowsHeight(15));
+    }
+
+    [TestCase]
+    public void MoreRowsThanTheLimit_ShowsTheLimitAndScrollsTheRest()
+    {
+        menu.MaxVisibleRows = 10;
+        AddRows(15);
+
+        menu.Popup(new Vector2(10, 10));
+
+        AssertThat(Scroll().VerticalScrollMode).IsEqual(ScrollContainer.ScrollMode.Auto);
+        AssertThat(Scroll().CustomMinimumSize.Y).IsEqual(RowsHeight(10));
+    }
+
+    [TestCase]
+    public void FewerRowsThanTheLimit_DoesNotScroll()
+    {
+        menu.MaxVisibleRows = 10;
+        AddRows(4);
+
+        menu.Popup(new Vector2(10, 10));
+
+        AssertThat(Scroll().VerticalScrollMode).IsEqual(ScrollContainer.ScrollMode.Disabled);
+        AssertThat(Scroll().CustomMinimumSize.Y).IsEqual(RowsHeight(4));
+    }
+
+    [TestCase]
+    public void Popup_StartsAtTheTop()
+    {
+        menu.MaxVisibleRows = 10;
+        AddRows(15);
+        menu.Popup(new Vector2(10, 10));
+        Scroll().ScrollVertical = 50;
+
+        menu.Popup(new Vector2(10, 10));
+
+        AssertThat(Scroll().ScrollVertical).IsEqual(0);
+    }
+
+    private void AddRows(int count)
+    {
+        for (var row = 0; row < count; row++)
+        {
+            menu.AddItem($"Choice {row}", row);
+        }
+    }
+
+    private float RowsHeight(int count) =>
+        menu.GetNode("Frame/Scroll/Items")
+            .GetChildren()
+            .OfType<Control>()
+            .Take(count)
+            .Sum(row => row.GetCombinedMinimumSize().Y);
+
+    private ScrollContainer Scroll() => menu.GetNode<ScrollContainer>("Frame/Scroll");
+
     private static ProceduralMenu Load() =>
         GD.Load<PackedScene>("res://Procedural/procedural_menu.tscn").Instantiate<ProceduralMenu>();
 

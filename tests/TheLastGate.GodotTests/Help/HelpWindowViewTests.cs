@@ -2,6 +2,7 @@ using GdUnit4;
 using Godot;
 using TheLastGate.GodotTests.Hud;
 using TheLastGate.Help;
+using TheLastGate.Items.Seen;
 using TheLastGate.Procedural;
 using static GdUnit4.Assertions;
 
@@ -12,6 +13,7 @@ namespace TheLastGate.GodotTests.Help;
 public class HelpWindowViewTests
 {
     private const string PagePath = "%Pages/Page/";
+    private const int ItemsTab = 3;
 
     private HelpWindowView view = null!;
 
@@ -131,6 +133,31 @@ public class HelpWindowViewTests
         AssertThat(ClickThrough.ReachesTheWorldAt(frame.GetCenter())).IsFalse();
     }
 
+    [TestCase]
+    public async Task TheItemsTab_ListsTheItemSourcesItemsEachTimeTheWindowOpens()
+    {
+        var source = new FixedItems();
+        view.ItemSource = source;
+        source.Shown = [Item("Cloak of Shadows")];
+        view.ShowWindow(true);
+        source.Shown = [Item("Cloak of Shadows"), Item("Titanium Sword")];
+
+        view.ShowWindow(false);
+        view.ShowWindow(true);
+        await ShowPage(ItemsTab);
+
+        var page = view.GetNode(PagePath).GetChildren().OfType<ItemsPageView>().Single();
+        AssertThat(page.IsVisibleInTree()).IsTrue();
+        AssertThat(Texts(page)).Contains("2 of 2 items", "Titanium Sword");
+    }
+
+    private static SeenItem Item(string name) =>
+        new SeenItem(name, name, true, "", [], [], [], [], [], DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch)
+            .WithNameParts();
+
+    private static IEnumerable<string> Texts(Node node) =>
+        node.GetChildren().SelectMany(child => child is Label label ? Texts(child).Prepend(label.Text) : Texts(child));
+
     private static async Task NextFrame() => await Tree.ToSignal(Tree, SceneTree.SignalName.ProcessFrame);
 
     private static List<string> Captions(HelpIndex index) =>
@@ -161,4 +188,11 @@ public class HelpWindowViewTests
         await NextFrame();
         await NextFrame();
     }
+}
+
+file sealed class FixedItems : IItemSource
+{
+    public IReadOnlyList<SeenItem> Shown { get; set; } = [];
+
+    public IReadOnlyList<SeenItem> Items() => Shown;
 }
