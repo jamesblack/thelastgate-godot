@@ -273,7 +273,7 @@ public class DepotPanelInHudTests
 
     private void ChooseFromMenu(string text)
     {
-        var item = Panel.GetNode("%Menu/Frame/Items")
+        var item = Panel.GetNode("%Menu/Frame/Scroll/Items")
             .GetChildren()
             .Single(row => row.GetNodeOrNull<HudLabel>("Cells/Label")?.Text == text);
         item.GetNode<ClickArea>("Click").EmitSignal(ClickArea.SignalName.Released, Variant.From(MapButton.Left));

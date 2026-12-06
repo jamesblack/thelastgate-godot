@@ -16,7 +16,11 @@ script = ExtResource("2_panel")
 Profile = "GBG"
 Padding = 1
 
-[node name="Items" type="VBoxContainer" parent="Frame" unique_id=316943040]
+[node name="Scroll" type="ScrollContainer" parent="Frame" unique_id=436319389]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Items" type="VBoxContainer" parent="Frame/Scroll" unique_id=316943040]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0

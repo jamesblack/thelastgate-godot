@@ -51,7 +51,7 @@ public class ProceduralPickerTests
     {
         Open();
 
-        Menu.GetNode<ClickArea>("Frame/Items/Item2/Click")
+        Menu.GetNode<ClickArea>("Frame/Scroll/Items/Item2/Click")
             .EmitSignal(ClickArea.SignalName.Released, Variant.From(MapButton.Left));
 
         AssertThat(chosen).ContainsExactly(2);

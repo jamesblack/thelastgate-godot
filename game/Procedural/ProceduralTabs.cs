@@ -131,7 +131,7 @@ public partial class ProceduralTabs : Container
     private static void ShowTab(ProceduralPanel tab, bool isOpen, bool isFirst)
     {
         tab.Fill = isOpen ? ProceduralFill.Red : ProceduralFill.Blue;
-        tab.GetNode<HudLabel>("Inside/Label").Colour = isOpen ? TextColour.Yellow : TextColour.Grey;
+        tab.GetNode<HudLabel>("Inside/Label").Colour = isOpen ? TextColour.Yellow : TextColour.Dim;
         tab.GetNode<CanvasItem>("Click/JoinLeft").Visible = isOpen && !isFirst;
         tab.GetNode<CanvasItem>("Click/JoinRight").Visible = isOpen;
         if (isOpen)

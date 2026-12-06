@@ -8,6 +8,12 @@ uniform vec3 blue_colour : source_color = vec3(0.0235, 0.0353, 0.0667);
 uniform vec3 red_colour : source_color = vec3(0.071, 0.021, 0.021);
 uniform vec3 selected_colour : source_color = vec3(0.07, 0.11, 0.19);
 uniform vec3 green_colour : source_color = vec3(0.0, 0.38, 0.0);
+uniform vec3 button_colour : source_color = vec3(0.05, 0.12, 0.12);
+uniform vec3 button_disabled_colour : source_color = vec3(0.04, 0.075, 0.075);
+uniform vec3 button_hovered_colour : source_color = vec3(0.075, 0.17, 0.17);
+uniform vec3 button_held_colour : source_color = vec3(0.10, 0.22, 0.22);
+uniform float hovered_ring_brightness = 1.2;
+uniform float held_ring_brightness = 1.8;
 uniform vec3 mark_colour : source_color = vec3(0.337, 0.341, 0.298);
 uniform vec3 white_colour : source_color = vec3(0.86, 0.85, 0.80);
 uniform float gold_grain = 6.0;
@@ -41,6 +47,10 @@ const int FILL_BLUE = 1;
 const int FILL_NONE = 2;
 const int FILL_SELECTED = 3;
 const int FILL_GREEN = 4;
+const int FILL_BUTTON = 5;
+const int FILL_BUTTON_DISABLED = 6;
+const int FILL_BUTTON_HOVERED = 7;
+const int FILL_BUTTON_HELD = 8;
 const int EDGE_TOP = 1;
 const int EDGE_RIGHT = 2;
 const int EDGE_BOTTOM = 4;
@@ -119,6 +129,18 @@ void vertex() {
 	canvas_position = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 }
 
+vec3 fill_colour() {
+	switch (fill) {
+		case FILL_BLUE: return blue_colour;
+		case FILL_SELECTED: return selected_colour;
+		case FILL_BUTTON: return button_colour;
+		case FILL_BUTTON_DISABLED: return button_disabled_colour;
+		case FILL_BUTTON_HOVERED: return button_hovered_colour;
+		case FILL_BUTTON_HELD: return button_held_colour;
+		default: return red_colour;
+	}
+}
+
 void fragment() {
 	vec2 pixel = floor(canvas_position) + 0.5;
 	if (shape == SHAPE_LINE) {
@@ -168,13 +190,17 @@ void fragment() {
 		bool ring = inset < profile_width;
 		if (ring) {
 			colour = ring_colour(profile[inset], pixel);
+			if (fill == FILL_BUTTON_HELD) {
+				colour = min(colour * held_ring_brightness, vec3(1.0));
+			} else if (fill == FILL_BUTTON_HOVERED) {
+				colour = min(colour * hovered_ring_brightness, vec3(1.0));
+			}
 		} else if (fill == FILL_NONE) {
 			discard;
 		} else if (fill == FILL_GREEN) {
 			colour = grained(green_colour, pixel, gold_grain, gold_variation);
 		} else {
-			vec3 fill_colour = fill == FILL_BLUE ? blue_colour : fill == FILL_SELECTED ? selected_colour : red_colour;
-			colour = grained(fill_colour, pixel, fill_grain, fill_variation);
+			colour = grained(fill_colour(), pixel, fill_grain, fill_variation);
 		}
 		if (shape == SHAPE_CLOSE && inset >= profile_width + 1) {
 			vec2 centred = vec2(local) + 0.5 - vec2(size) * 0.5;

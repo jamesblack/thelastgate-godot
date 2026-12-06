@@ -86,6 +86,7 @@ public partial class HudView : Control
     private HelpWindowView? helpWindow;
     private int? hoveredShopCell;
     private (ClickArea Area, Func<MouseCursor> Cursor)? hoveredSlot;
+    private IItemSource? itemSource;
     private bool itemTooltipsShown = true;
     private NoteSet? mapNotes;
     private int mapNotesStamp;
@@ -398,6 +399,7 @@ public partial class HudView : Control
         AddChild(helpWindow);
         helpWindow.ClosePressed += () => helpWindow.ShowWindow(false);
         helpWindow.ShowWindow(false);
+        helpWindow.ItemSource = itemSource;
         AddEscapeActions();
         GetNode<SkillList>("%Skills").PlannerButton.Released += ClickPlannerButton;
         var optionsWindow = GetNode<OptionsWindowView>("%OptionsWindow");
@@ -880,6 +882,15 @@ public partial class HudView : Control
         DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
         DisplayServer.WindowSetSize(new Vector2I(WindowReset.Size.Width, WindowReset.Size.Height));
         state?.Chat.Add(line);
+    }
+
+    public void UseItemSource(IItemSource source)
+    {
+        itemSource = source;
+        if (helpWindow != null)
+        {
+            helpWindow.ItemSource = source;
+        }
     }
 
     public void ShowTimings(TimingRecorder recorder, PacketCounter packets)

@@ -17,4 +17,14 @@ public sealed record SeenItem(
     IReadOnlyList<string> Blessings,
     DateTimeOffset FirstSeen,
     DateTimeOffset LastSeen,
-    int? Sprite = null);
+    int? Sprite = null,
+    string? Prefix = null,
+    string? BaseName = null,
+    string? Suffix = null)
+{
+    public SeenItem WithNameParts()
+    {
+        var parts = SeenItemNames.Split(Name);
+        return this with { Prefix = parts.Prefix, BaseName = parts.BaseName, Suffix = parts.Suffix };
+    }
+}

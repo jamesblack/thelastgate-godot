@@ -77,7 +77,7 @@ public partial class DepotWindowView : Control
             var selected = page == current;
             var tab = GetNode<ProceduralPanel>($"%Tabs/Page{page}");
             tab.Fill = selected ? ProceduralFill.Selected : ProceduralFill.Red;
-            tab.GetNode<HudLabel>("Click/Label").Colour = selected ? TextColour.Yellow : TextColour.Grey;
+            tab.GetNode<HudLabel>("Click/Label").Colour = selected ? TextColour.Yellow : TextColour.Dim;
         }
     }
 

@@ -24,7 +24,7 @@ public sealed partial class SeenItemLog
     {
         foreach (var item in items)
         {
-            byKey[item.Key] = item;
+            byKey[item.Key] = item.BaseName == null ? item.WithNameParts() : item;
         }
     }
 
@@ -142,13 +142,13 @@ public sealed partial class SeenItemLog
             now,
             now,
             sprite);
-        return item with { Key = SeenItemKey.For(item) };
+        return item.WithNameParts() with { Key = SeenItemKey.For(item) };
     }
 
     private static SeenItem Placeholder(string name, string god, DateTimeOffset now)
     {
         var item = new SeenItem("", name, false, "", [], [], [], [], [god], now, now);
-        return item with { Key = SeenItemKey.For(item) };
+        return item.WithNameParts() with { Key = SeenItemKey.For(item) };
     }
 
     private static List<string> CanBe(ItemModsPossible possible) =>

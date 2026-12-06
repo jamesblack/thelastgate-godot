@@ -308,7 +308,7 @@ public class DepotCharactersSceneTests
 
     private void ChooseFromMenu(string text)
     {
-        var item = Menu.GetNode("Frame/Items")
+        var item = Menu.GetNode("Frame/Scroll/Items")
             .GetChildren()
             .Single(row => row.GetNodeOrNull<HudLabel>("Cells/Label")?.Text == text);
         item.GetNode<ClickArea>("Click").EmitSignal(ClickArea.SignalName.Released, Variant.From(MapButton.Left));

@@ -7,4 +7,8 @@ public enum ProceduralFill
     None,
     Selected,
     Green,
+    Button,
+    ButtonDisabled,
+    ButtonHovered,
+    ButtonHeld,
 }

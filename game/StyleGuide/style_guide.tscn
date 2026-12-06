@@ -1025,7 +1025,7 @@ Colour = 9
 [node name="Text" type="Label" parent="Page/TextButton/Notes" unique_id=203329005]
 custom_minimum_size = Vector2(380, 0)
 layout_mode = 2
-text = "Instance game/Procedural/text_button.tscn: a GBG box with a label and a Click area. Wire Click.Released in code. Set the caption from code (its Label belongs to the button scene, so the editor will not save a caption typed on an instance; here it is metadata 'caption'). It lights up 1.6x while hovered and 2.0x while held."
+text = "Instance game/Procedural/text_button.tscn: a GBG box with a label and a Click area. Wire Click.Released in code. Set the caption from code (its Label belongs to the button scene, so the editor will not save a caption typed on an instance; here it is metadata 'caption'). It has a slate teal fill (Fill Button) and white text. While hovered the fill is a step lighter and the frame 1.2x brighter (ButtonHovered); while held, a step lighter again and the frame 1.8x (ButtonHeld). Disabled fades the fill (ButtonDisabled) and greys the text, without fading the frame. Warning turns the text red."
 script = ExtResource("3_label")
 Colour = 1
 autowrap_mode = 3
@@ -1203,7 +1203,7 @@ Colour = 9
 
 [node name="Text" type="Label" parent="Page/ToggleButton/Notes" unique_id=1702131145]
 layout_mode = 2
-text = "A text button with On set: steel blue fill (Fill Selected) and yellow text while on, red with grey text while off. Use it for tools and other choices that stay chosen, such as the world map's tools; set On from code as the choice changes. A choice that can't be made right now fades to 60%."
+text = "A text button with On set: steel blue fill (Fill Selected) and yellow text while on, the usual teal with white text while off. Use it for tools and other choices that stay chosen, such as the world map's tools; set On from code as the choice changes. A choice that can't be made right now is Disabled: faded teal with grey text."
 custom_minimum_size = Vector2(380, 0)
 autowrap_mode = 3
 script = ExtResource("3_label")
@@ -2575,7 +2575,7 @@ Colour = 9
 
 [node name="Text" type="Label" parent="Page/GlyphButton/Notes" unique_id=275505541]
 layout_mode = 2
-text = "Instance game/Procedural/glyph_button.tscn for a one-character button, such as the planner's raise and lower. It is an 11 by 11 panel, Profile G (one gold ring) and Fill Blue, with the glyph in Yellow in the caption font. Set Glyph and Disabled, and wire Pressed, which a left click fires. It lights up while hovered; disabled fades and dims the glyph."
+text = "Instance game/Procedural/glyph_button.tscn for a one-character button, such as the planner's raise and lower. It is an 11 by 11 panel, Profile G (one gold ring), with the glyph in white in the caption font and the text button's fills: teal, lighter with a brighter ring while hovered and held, faded with a Dim glyph while disabled. Set Glyph and Disabled, and wire Pressed, which a left click fires."
 custom_minimum_size = Vector2(380, 0)
 autowrap_mode = 3
 script = ExtResource("3_label")

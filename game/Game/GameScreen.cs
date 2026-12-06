@@ -184,6 +184,7 @@ public partial class GameScreen : Control
         var keeper = new SeenItemsKeeper(login.Server);
         gameState.ItemLooks.LookKept += (look, sprite) => keeper.See(look, sprite, DateTimeOffset.UtcNow);
         seenItems = keeper;
+        hudView.UseItemSource(keeper);
     }
 
     // The current client saves its maps when the connection fails, in case the game is closed straight after.

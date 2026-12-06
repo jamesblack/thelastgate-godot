@@ -102,7 +102,7 @@ public class DepotWindowSceneTests
         {
             var selected = page == current;
             AssertThat(Tab(page).Fill).IsEqual(selected ? ProceduralFill.Selected : ProceduralFill.Red);
-            AssertThat(TabLabel(page).Colour).IsEqual(selected ? TextColour.Yellow : TextColour.Grey);
+            AssertThat(TabLabel(page).Colour).IsEqual(selected ? TextColour.Yellow : TextColour.Dim);
         }
     }
 
@@ -127,7 +127,7 @@ public class DepotWindowSceneTests
         var saved = packed.Instantiate<DepotWindowView>();
 
         AssertThat(saved.GetNode<ProceduralPanel>("%Tabs/Page2").Fill).IsEqual(ProceduralFill.Red);
-        AssertThat(saved.GetNode<HudLabel>("%Tabs/Page2/Click/Label").Colour).IsEqual(TextColour.Grey);
+        AssertThat(saved.GetNode<HudLabel>("%Tabs/Page2/Click/Label").Colour).IsEqual(TextColour.Dim);
         saved.Free();
     }
 

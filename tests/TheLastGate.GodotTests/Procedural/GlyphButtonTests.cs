@@ -62,12 +62,12 @@ public class GlyphButtonTests
     public void Box_HasOneGoldRing() => AssertThat(button.Profile).IsEqual("G");
 
     [TestCase]
-    public void Disabled_DimsTheGlyph()
+    public void Disabled_FadesTheFillAndDimsTheGlyph()
     {
         button.Disabled = true;
 
         AssertThat(button.GetNode<HudLabel>("%Glyph").Colour).IsEqual(TextColour.Dim);
-        AssertThat(button.Modulate.A).IsEqual(0.6f);
+        AssertThat(button.Fill).IsEqual(ProceduralFill.ButtonDisabled);
     }
 
     [TestCase]
@@ -77,7 +77,7 @@ public class GlyphButtonTests
 
         button.Disabled = false;
 
-        AssertThat(button.Modulate).IsEqual(ClickArea.Hovered);
+        AssertThat(button.Fill).IsEqual(ProceduralFill.ButtonHovered);
     }
 
     private void Release(MapButton which) =>

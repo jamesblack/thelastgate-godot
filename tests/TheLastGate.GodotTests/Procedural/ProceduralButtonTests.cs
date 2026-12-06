@@ -27,7 +27,7 @@ public class ProceduralButtonTests
         AssertThat(button.GetNode<HudLabel>("Label").Colour).IsEqual(TextColour.Red);
 
         button.Warning = false;
-        AssertThat(button.GetNode<HudLabel>("Label").Colour).IsEqual(TextColour.Grey);
+        AssertThat(button.GetNode<HudLabel>("Label").Colour).IsEqual(TextColour.White);
         button.Free();
     }
 
@@ -39,7 +39,7 @@ public class ProceduralButtonTests
 
         button.Warning = true;
 
-        AssertThat(button.Modulate).IsEqual(ClickArea.Hovered);
+        AssertThat(button.Fill).IsEqual(ProceduralFill.ButtonHovered);
         button.Free();
     }
 
@@ -59,9 +59,10 @@ public class ProceduralButtonTests
         var click = button.GetNode<ClickArea>("Click");
 
         click.EmitSignal(Control.SignalName.MouseEntered);
-        AssertThat(button.Modulate).IsEqual(ClickArea.Hovered);
+        AssertThat(button.Fill).IsEqual(ProceduralFill.ButtonHovered);
 
         click.EmitSignal(Control.SignalName.MouseExited);
+        AssertThat(button.Fill).IsEqual(ProceduralFill.Button);
         AssertThat(button.Modulate).IsEqual(Colors.White);
         button.Free();
     }
@@ -76,10 +77,10 @@ public class ProceduralButtonTests
         click.EmitSignal(Control.SignalName.MouseEntered);
 
         click._GuiInput(Click(true, Inside));
-        AssertThat(button.Modulate).IsEqual(ClickArea.Held);
+        AssertThat(button.Fill).IsEqual(ProceduralFill.ButtonHeld);
 
         click._GuiInput(Click(false, Inside));
-        AssertThat(button.Modulate).IsEqual(ClickArea.Hovered);
+        AssertThat(button.Fill).IsEqual(ProceduralFill.ButtonHovered);
         button.Free();
     }
 
@@ -95,7 +96,7 @@ public class ProceduralButtonTests
         click._GuiInput(Click(true, Inside));
         click._GuiInput(Click(false, Outside));
 
-        AssertThat(button.Modulate).IsEqual(Colors.White);
+        AssertThat(button.Fill).IsEqual(ProceduralFill.Button);
         button.Free();
     }
 

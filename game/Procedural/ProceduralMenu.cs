@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using Godot;
 using TheLastGate.Assets;
 using TheLastGate.Hud;
@@ -33,17 +34,23 @@ public partial class ProceduralMenu : Control
 
     public bool KeepOpenOnCheck { get; set; }
 
+    // Zero shows every row; more rows than this scroll.
+    [Export] public int MaxVisibleRows { get; set; }
+
     // For the style guide: fills the menu with sample rows and shows it in place instead of popping up.
     [Export] public MenuPreview Preview { get; set; }
 
     private Container Frame => GetNode<Container>("Frame");
 
-    private VBoxContainer Items => GetNode<VBoxContainer>("Frame/Items");
+    private ScrollContainer Scroll => GetNode<ScrollContainer>("Frame/Scroll");
+
+    private VBoxContainer Items => GetNode<VBoxContainer>("Frame/Scroll/Items");
 
     public event Action<int>? ItemChosen;
 
     public override void _Ready()
     {
+        ProceduralScrollBar.StyleScrollContainer(Scroll);
         if (Preview != MenuPreview.None)
         {
             ShowPreview();
@@ -177,6 +184,7 @@ public partial class ProceduralMenu : Control
     {
         CloseSubmenu();
         Visible = true;
+        FitScroll();
         Size = Frame.GetCombinedMinimumSize();
         Frame.Size = Size;
         var screen = GetViewportRect().Size;
@@ -321,8 +329,22 @@ public partial class ProceduralMenu : Control
                 throw new UnreachableException();
         }
 
+        FitScroll();
         Size = Frame.GetCombinedMinimumSize();
         CustomMinimumSize = Size;
+    }
+
+    // A scroll container asks for no height of its own, so it is given the height of the rows it shows.
+    private void FitScroll()
+    {
+        var rows = Items.GetChildren().OfType<Control>().ToList();
+        var shown = MaxVisibleRows > 0 ? rows.Take(MaxVisibleRows) : rows;
+        var height = shown.Sum(row => row.GetCombinedMinimumSize().Y);
+        Scroll.VerticalScrollMode = rows.Count > shown.Count()
+            ? ScrollContainer.ScrollMode.Auto
+            : ScrollContainer.ScrollMode.Disabled;
+        Scroll.CustomMinimumSize = new Vector2(0, height);
+        Scroll.ScrollVertical = 0;
     }
 
     private ProceduralPanel NewRow(string name, string text, TextColour colour)

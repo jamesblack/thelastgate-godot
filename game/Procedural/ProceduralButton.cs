@@ -9,8 +9,10 @@ namespace TheLastGate.Procedural;
 [Tool]
 public partial class ProceduralButton : ProceduralPanel
 {
-    private const float DisabledAlpha = 0.6f;
+    private const int ArrowSpace = ArrowGlyph.Width + 6;
 
+    private ArrowDirection arrow;
+    private ArrowGlyph? arrowGlyph;
     private string caption = "";
     private bool disabled;
     private bool on;
@@ -79,16 +81,28 @@ public partial class ProceduralButton : ProceduralPanel
         }
     }
 
+    [Export]
+    public ArrowDirection Arrow
+    {
+        get => arrow;
+        set
+        {
+            arrow = value;
+            ShowArrow();
+        }
+    }
+
     public event Action? Pressed;
+
+    public override Vector2 _GetMinimumSize() =>
+        base._GetMinimumSize() + (arrow == ArrowDirection.None ? Vector2.Zero : new Vector2(ArrowSpace, 0));
 
     // ClickArea is not a tool script, so in the editor the click area is a plain Control and there is nothing to follow.
     public override void _Ready()
     {
         Caption = caption;
-        if (on || disabled || warning)
-        {
-            ShowOn();
-        }
+        ShowArrow();
+        ShowOn();
 
         if (GetNode("Click") is not ClickArea click)
         {
@@ -100,7 +114,7 @@ public partial class ProceduralButton : ProceduralPanel
             shade = newShade;
             if (!disabled)
             {
-                Modulate = shade;
+                ShowOn();
             }
         };
         click.Released += button =>
@@ -112,16 +126,46 @@ public partial class ProceduralButton : ProceduralPanel
         };
     }
 
+    private void ShowArrow()
+    {
+        if (arrow != ArrowDirection.None && arrowGlyph == null && IsInsideTree())
+        {
+            arrowGlyph = new ArrowGlyph { Name = "Arrow" };
+            AddChild(arrowGlyph);
+        }
+
+        if (GetNodeOrNull<Label>("Label") is { } label)
+        {
+            label.HorizontalAlignment = arrow == ArrowDirection.None
+                ? HorizontalAlignment.Center
+                : HorizontalAlignment.Left;
+        }
+
+        if (arrowGlyph != null)
+        {
+            arrowGlyph.Direction = arrow;
+            arrowGlyph.Visible = arrow != ArrowDirection.None;
+            ShowOn();
+        }
+
+        UpdateMinimumSize();
+    }
+
     private void ShowOn()
     {
-        Fill = on ? ProceduralFill.Selected : ProceduralFill.Red;
-        Modulate = disabled ? Colors.White with { A = DisabledAlpha } : shade;
+        Fill = on ? ProceduralFill.Selected : ButtonFill.For(disabled, shade);
+        var text = disabled ? TextColour.Dim
+            : on ? TextColour.Yellow
+            : warning ? TextColour.Red
+            : TextColour.White;
         if (GetNodeOrNull<HudLabel>("Label") is { } label)
         {
-            label.Colour = disabled ? TextColour.Dim
-                : on ? TextColour.Yellow
-                : warning ? TextColour.Red
-                : TextColour.Grey;
+            label.Colour = text;
+        }
+
+        if (arrowGlyph != null)
+        {
+            arrowGlyph.Colour = text;
         }
     }
 }

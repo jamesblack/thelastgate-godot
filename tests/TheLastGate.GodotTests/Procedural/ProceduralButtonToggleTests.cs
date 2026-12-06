@@ -35,13 +35,13 @@ public class ProceduralButtonToggleTests
     }
 
     [TestCase]
-    public void Off_UsesRedFillAndGreyText()
+    public void Off_UsesButtonFillAndWhiteText()
     {
         button.On = true;
 
         button.On = false;
 
-        AssertThat(button.Fill).IsEqual(ProceduralFill.Red);
-        AssertThat(button.GetNode<HudLabel>("Label").Colour).IsEqual(TextColour.Grey);
+        AssertThat(button.Fill).IsEqual(ProceduralFill.Button);
+        AssertThat(button.GetNode<HudLabel>("Label").Colour).IsEqual(TextColour.White);
     }
 }

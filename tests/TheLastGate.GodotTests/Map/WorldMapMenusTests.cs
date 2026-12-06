@@ -115,7 +115,7 @@ public class WorldMapMenusTests
     }
 
     private static IEnumerable<Node> Rows(ProceduralMenu menu) =>
-        menu.GetNode("Frame/Items").GetChildren().Where(row => row.HasNode("Cells/Label"));
+        menu.GetNode("Frame/Scroll/Items").GetChildren().Where(row => row.HasNode("Cells/Label"));
 
     private static string Text(Node row) => row.GetNode<HudLabel>("Cells/Label").Text;
 

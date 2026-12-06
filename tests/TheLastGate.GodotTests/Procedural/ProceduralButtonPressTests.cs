@@ -39,14 +39,14 @@ public class ProceduralButtonPressTests
     }
 
     [TestCase]
-    public void WhenDisabled_ItFadesAndIgnoresClicks()
+    public void WhenDisabled_ItFadesItsFillAndIgnoresClicks()
     {
         button.Disabled = true;
 
         Release(MapButton.Left);
 
         AssertThat(presses).IsEqual(0);
-        AssertThat(button.Modulate.A).IsLess(1f);
+        AssertThat(button.Fill).IsEqual(ProceduralFill.ButtonDisabled);
         AssertThat(button.GetNode<HudLabel>("Label").Colour).IsEqual(TextColour.Dim);
     }
 

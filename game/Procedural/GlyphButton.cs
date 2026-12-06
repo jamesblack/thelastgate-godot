@@ -9,10 +9,9 @@ namespace TheLastGate.Procedural;
 [Tool]
 public partial class GlyphButton : ProceduralPanel
 {
-    private const float DisabledAlpha = 0.6f;
-
     private bool disabled;
     private string glyph = "+";
+    private Color shade = Colors.White;
 
     [Export]
     public bool Disabled
@@ -56,11 +55,12 @@ public partial class GlyphButton : ProceduralPanel
             return;
         }
 
-        click.ShadeChanged += shade =>
+        click.ShadeChanged += newShade =>
         {
+            shade = newShade;
             if (!disabled)
             {
-                Modulate = shade;
+                ShowState();
             }
         };
         click.Released += button =>
@@ -74,10 +74,10 @@ public partial class GlyphButton : ProceduralPanel
 
     private void ShowState()
     {
-        Modulate = disabled ? Colors.White with { A = DisabledAlpha } : Colors.White;
+        Fill = ButtonFill.For(disabled, shade);
         if (GetNodeOrNull<HudLabel>("%Glyph") is { } label)
         {
-            label.Colour = disabled ? TextColour.Dim : TextColour.Yellow;
+            label.Colour = disabled ? TextColour.Dim : TextColour.White;
         }
     }
 }

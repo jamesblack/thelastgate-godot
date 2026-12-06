@@ -68,7 +68,7 @@ public class ProceduralMenuTests
 
         AssertThat(chosen).ContainsExactly(ShowOnMap);
         AssertThat(menu.IsOpen).IsTrue();
-        AssertThat(menu.GetNode<Control>($"Frame/Items/Item{ShowOnMap}/Cells/Check/Mark").Visible).IsTrue();
+        AssertThat(menu.GetNode<Control>($"Frame/Scroll/Items/Item{ShowOnMap}/Cells/Check/Mark").Visible).IsTrue();
     }
 
     [TestCase]
@@ -125,7 +125,7 @@ public class ProceduralMenuTests
         menu.AddSubmenu("Colour", submenu);
         menu.Popup(new Vector2(10, 10));
 
-        menu.GetNode<ClickArea>("Frame/Items/Submenu0/Click").EmitSignal(Control.SignalName.MouseEntered);
+        menu.GetNode<ClickArea>("Frame/Scroll/Items/Submenu0/Click").EmitSignal(Control.SignalName.MouseEntered);
 
         AssertThat(submenu.IsOpen).IsTrue();
     }
@@ -140,7 +140,7 @@ public class ProceduralMenuTests
         var screen = menu.GetViewportRect();
 
         menu.Popup(screen.End - new Vector2(10, 10));
-        menu.GetNode<ClickArea>("Frame/Items/Submenu0/Click").EmitSignal(Control.SignalName.MouseEntered);
+        menu.GetNode<ClickArea>("Frame/Scroll/Items/Submenu0/Click").EmitSignal(Control.SignalName.MouseEntered);
 
         AssertThat(screen.Encloses(menu.GetGlobalRect())).IsTrue();
         AssertThat(screen.Encloses(submenu.GetGlobalRect())).IsTrue();
@@ -171,9 +171,9 @@ public class ProceduralMenuTests
     private static ProceduralMenu Load() =>
         GD.Load<PackedScene>("res://Procedural/procedural_menu.tscn").Instantiate<ProceduralMenu>();
 
-    private Control Check(int id) => menu.GetNode<Control>($"Frame/Items/Item{id}/Cells/Check");
+    private Control Check(int id) => menu.GetNode<Control>($"Frame/Scroll/Items/Item{id}/Cells/Check");
 
     private static void Release(ProceduralMenu shown, string row) =>
-        shown.GetNode<ClickArea>($"Frame/Items/{row}/Click")
+        shown.GetNode<ClickArea>($"Frame/Scroll/Items/{row}/Click")
             .EmitSignal(ClickArea.SignalName.Released, Variant.From(MapButton.Left));
 }

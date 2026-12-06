@@ -130,12 +130,15 @@ public partial class ProceduralPicker : ProceduralPanel
             cells.Modulate = colour;
         }
 
-        foreach (var path in (string[])["%Value", "%Arrow"])
+        var text = disabled ? TextColour.Dim : TextColour.Yellow;
+        if (GetNodeOrNull<HudLabel>("%Value") is { } label)
         {
-            if (GetNodeOrNull<HudLabel>(path) is { } label)
-            {
-                label.Colour = disabled ? TextColour.Dim : TextColour.Yellow;
-            }
+            label.Colour = text;
+        }
+
+        if (GetNodeOrNull<ArrowGlyph>("%Arrow") is { } arrow)
+        {
+            arrow.Colour = text;
         }
     }
 }

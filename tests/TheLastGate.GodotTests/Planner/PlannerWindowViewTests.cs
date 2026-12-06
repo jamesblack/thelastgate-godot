@@ -109,7 +109,7 @@ public class PlannerWindowViewTests
         var weapon = view.GetNode<ProceduralPicker>("%Weapon");
         weapon.GetNode<ClickArea>("Click").EmitSignal(ClickArea.SignalName.Released, Variant.From(MapButton.Left));
 
-        weapon.Menu.GetNode<ClickArea>($"Frame/Items/Item{(int)CombatWeapon.Sword}/Click")
+        weapon.Menu.GetNode<ClickArea>($"Frame/Scroll/Items/Item{(int)CombatWeapon.Sword}/Click")
             .EmitSignal(ClickArea.SignalName.Released, Variant.From(MapButton.Left));
 
         AssertThat(weapons).ContainsExactly(CombatWeapon.Sword);
