@@ -1,12 +1,8 @@
-using GdUnit4;
-using TheLastGate.Help;
 using TheLastGate.Items;
 using TheLastGate.Items.Seen;
-using static GdUnit4.Assertions;
 
-namespace TheLastGate.GodotTests.Help;
+namespace TheLastGate.Tests;
 
-[TestSuite]
 public class ItemQueryTests
 {
     private const string BraveSword = "Bear's Damascus Dual-Sword of Braveness";
@@ -20,60 +16,62 @@ public class ItemQueryTests
 
     private static readonly ItemFilter Everything = new("", [], false, false);
 
-    [TestCase]
+    [Fact]
     public void SortChoices_StartWithNameAndDatesThenEveryStat()
     {
-        AssertThat(ItemQuery.SortChoices.Take(3)).ContainsExactly("Name", "Last seen", "First seen");
-        AssertThat(ItemQuery.SortChoices.Skip(3)).ContainsExactly(ItemStatNames.All);
+        Assert.Equal(new[] { "Name", "Last seen", "First seen" }, ItemQuery.SortChoices.Take(3));
+        Assert.Equal(ItemStatNames.All, ItemQuery.SortChoices.Skip(3));
     }
 
-    [TestCase]
+    [Fact]
     public void ByName_SortsAffixedItemsWithTheirBaseInTheServersOrder()
     {
         var items = new[] { Item(WizardSword), Item(BraveSword), Item(Cloak), Item(PlainSword) };
 
-        AssertThat(Names(ItemQuery.Run(items, Everything, ItemQuery.ByName, false)))
-            .ContainsExactly(Cloak, PlainSword, BraveSword, WizardSword);
+        Assert.Equal(
+            new[] { Cloak, PlainSword, BraveSword, WizardSword },
+            Names(ItemQuery.Run(items, Everything, ItemQuery.ByName, false)));
     }
 
-    [TestCase]
+    [Fact]
     public void ByName_SameSuffix_SortsByPrefixInTheServersOrder()
     {
         var items = new[] { Item("Godly Titanium Sword"), Item("Lion's Titanium Sword"), Item("Titanium Sword") };
 
-        AssertThat(Names(ItemQuery.Run(items, Everything, ItemQuery.ByName, false)))
-            .ContainsExactly("Titanium Sword", "Lion's Titanium Sword", "Godly Titanium Sword");
+        Assert.Equal(
+            new[] { "Titanium Sword", "Lion's Titanium Sword", "Godly Titanium Sword" },
+            Names(ItemQuery.Run(items, Everything, ItemQuery.ByName, false)));
     }
 
-    [TestCase]
+    [Fact]
     public void Descending_ReversesTheOrder()
     {
         var items = new[] { Item(PlainSword), Item(Cloak) };
 
-        AssertThat(Names(ItemQuery.Run(items, Everything, ItemQuery.ByName, true)))
-            .ContainsExactly(PlainSword, Cloak);
+        Assert.Equal(new[] { PlainSword, Cloak }, Names(ItemQuery.Run(items, Everything, ItemQuery.ByName, true)));
     }
 
-    [TestCase]
+    [Fact]
     public void ByLastSeen_SortsByTheLatestVersion()
     {
         var items = new[] { Item(Cloak, lastSeen: Evening), Item(PlainSword, lastSeen: Morning) };
 
-        AssertThat(Names(ItemQuery.Run(items, Everything, ItemQuery.ByLastSeen, false)))
-            .ContainsExactly(PlainSword, Cloak);
+        Assert.Equal(new[] { PlainSword, Cloak }, Names(ItemQuery.Run(items, Everything, ItemQuery.ByLastSeen, false)));
     }
 
-    [TestCase]
+    [Fact]
     public void ByFirstSeen_SortsByWhenItWasFirstSeen()
     {
         var items = new[] { Item(Cloak, Noon), Item(PlainSword, Morning) };
 
-        AssertThat(Names(ItemQuery.Run(items, Everything, ItemQuery.ByFirstSeen, false)))
-            .ContainsExactly(PlainSword, Cloak);
+        Assert.Equal(
+            new[] { PlainSword, Cloak },
+            Names(ItemQuery.Run(items, Everything, ItemQuery.ByFirstSeen, false)));
     }
 
-    [TestCase(false)]
-    [TestCase(true)]
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public void ByStat_PutsItemsWithoutTheStatLastEitherWay(bool descending)
     {
         var items = new[]
@@ -85,11 +83,11 @@ public class ItemQueryTests
 
         var names = Names(ItemQuery.Run(items, Everything, "Weapon Value", descending));
 
-        AssertThat(names[^1]).IsEqual(Cloak);
-        AssertThat(names[0]).IsEqual(descending ? WizardSword : PlainSword);
+        Assert.Equal(Cloak, names[^1]);
+        Assert.Equal(descending ? WizardSword : PlainSword, names[0]);
     }
 
-    [TestCase]
+    [Fact]
     public void ByStat_TiesFallBackOnTheName()
     {
         var items = new[]
@@ -99,47 +97,49 @@ public class ItemQueryTests
             Item(PlainSword, Stat("Weapon Value", 30)),
         };
 
-        AssertThat(Names(ItemQuery.Run(items, Everything, "Weapon Value", true)))
-            .ContainsExactly(PlainSword, BraveSword, WizardSword);
+        Assert.Equal(
+            new[] { PlainSword, BraveSword, WizardSword },
+            Names(ItemQuery.Run(items, Everything, "Weapon Value", true)));
     }
 
-    [TestCase]
+    [Fact]
     public void Text_MatchesTheNameIgnoringCase()
     {
         var items = new[] { Item(Cloak), Item(PlainSword) };
 
-        AssertThat(Names(Run(items, Everything with { Text = "  cloak " }))).ContainsExactly(Cloak);
+        Assert.Equal(new[] { Cloak }, Names(Run(items, Everything with { Text = "  cloak " })));
     }
 
-    [TestCase]
+    [Fact]
     public void Text_DoesNotMatchTheDescription()
     {
         var items = new[] { Item(Cloak, description: "A cloak cut from a sword sheath.") };
 
-        AssertThat(Run(items, Everything with { Text = "sword" })).IsEmpty();
+        Assert.Empty(Run(items, Everything with { Text = "sword" }));
     }
 
-    [TestCase]
+    [Fact]
     public void Enchantable_KeepsOnlyItemsThatCanBeEnchanted()
     {
         var items = new[] { Item(Cloak, canBe: ["CanEnchant"]), Item(PlainSword, canBe: ["CanSoulstone"]) };
 
-        AssertThat(Names(Run(items, Everything with { Enchantable = true }))).ContainsExactly(Cloak);
+        Assert.Equal(new[] { Cloak }, Names(Run(items, Everything with { Enchantable = true })));
     }
 
-    [TestCase]
+    [Fact]
     public void Soulstoneable_KeepsOnlyItemsThatCanBeSoulstoned()
     {
         var items = new[] { Item(Cloak, canBe: ["CanEnchant"]), Item(PlainSword, canBe: ["CanSoulstone"]) };
 
-        AssertThat(Names(Run(items, Everything with { Soulstoneable = true }))).ContainsExactly(PlainSword);
+        Assert.Equal(new[] { PlainSword }, Names(Run(items, Everything with { Soulstoneable = true })));
     }
 
-    [TestCase(null, null, new[] { PlainSword, WizardSword })]
-    [TestCase(35, null, new[] { WizardSword })]
-    [TestCase(null, 35, new[] { PlainSword })]
-    [TestCase(30, 40, new[] { PlainSword, WizardSword })]
-    [TestCase(31, 39, new string[0])]
+    [Theory]
+    [InlineData(null, null, new[] { PlainSword, WizardSword })]
+    [InlineData(35, null, new[] { WizardSword })]
+    [InlineData(null, 35, new[] { PlainSword })]
+    [InlineData(30, 40, new[] { PlainSword, WizardSword })]
+    [InlineData(31, 39, new string[0])]
     public void AStatFilter_KeepsItemsWithTheStatInRange(int? least, int? most, string[] expected)
     {
         var items = new[]
@@ -151,10 +151,10 @@ public class ItemQueryTests
 
         var filter = Everything with { Stats = [new StatFilter("Weapon Value", least, most)] };
 
-        AssertThat(Names(Run(items, filter))).ContainsExactly(expected);
+        Assert.Equal(expected, Names(Run(items, filter)));
     }
 
-    [TestCase]
+    [Fact]
     public void EveryStatFilter_MustMatch()
     {
         var items = new[]
@@ -168,10 +168,10 @@ public class ItemQueryTests
             Stats = [new StatFilter("Weapon Value", 20, null), new StatFilter("Strength", 1, null)],
         };
 
-        AssertThat(Names(Run(items, filter))).ContainsExactly(PlainSword);
+        Assert.Equal(new[] { PlainSword }, Names(Run(items, filter)));
     }
 
-    [TestCase]
+    [Fact]
     public void Versions_AreOneRowWithTheLatestFirst()
     {
         var items = new[]
@@ -180,13 +180,13 @@ public class ItemQueryTests
             Item(PlainSword, lastSeen: Evening, stats: [Stat("Weapon Value", 39)]),
         };
 
-        var row = AssertSingle(Run(items, Everything));
+        var row = Assert.Single(Run(items, Everything));
 
-        AssertThat(row.Versions.Count).IsEqual(2);
-        AssertThat(row.Item.LastSeen).IsEqual(Evening);
+        Assert.Equal(2, row.Versions.Count);
+        Assert.Equal(Evening, row.Item.LastSeen);
     }
 
-    [TestCase]
+    [Fact]
     public void Versions_PutAPlaceholderAfterTheVersionsWithStats()
     {
         var items = new[]
@@ -195,12 +195,12 @@ public class ItemQueryTests
             Item(PlainSword, lastSeen: Evening) with { StatsKnown = false, Stats = [] },
         };
 
-        var row = AssertSingle(Run(items, Everything));
+        var row = Assert.Single(Run(items, Everything));
 
-        AssertThat(row.Item.StatsKnown).IsTrue();
+        Assert.True(row.Item.StatsKnown);
     }
 
-    [TestCase]
+    [Fact]
     public void Filters_LookAtTheLatestVersion()
     {
         var items = new[]
@@ -211,10 +211,10 @@ public class ItemQueryTests
 
         var filter = Everything with { Stats = [new StatFilter("Weapon Value", 40, null)] };
 
-        AssertThat(Run(items, filter)).IsEmpty();
+        Assert.Empty(Run(items, filter));
     }
 
-    [TestCase]
+    [Fact]
     public void ChangedStats_NamesStatsThatDifferOrAreMissingInAVersion()
     {
         var row = new ItemRow(
@@ -223,10 +223,10 @@ public class ItemQueryTests
             Item(PlainSword, Stat("Weapon Value", 37), Stat("Strength", 2)),
         ]);
 
-        AssertThat(ItemQuery.ChangedStats(row)).ContainsExactlyInAnyOrder("Weapon Value", "Agility");
+        Assert.True(ItemQuery.ChangedStats(row).SetEquals(["Weapon Value", "Agility"]));
     }
 
-    [TestCase]
+    [Fact]
     public void ChangedStats_CountsAChangedActiveValue()
     {
         var row = new ItemRow(
@@ -235,10 +235,10 @@ public class ItemQueryTests
             Item(PlainSword, Stat("Braveness", 4)),
         ]);
 
-        AssertThat(ItemQuery.ChangedStats(row)).ContainsExactly("Braveness");
+        Assert.Equal(new[] { "Braveness" }, ItemQuery.ChangedStats(row));
     }
 
-    [TestCase]
+    [Fact]
     public void ChangedStats_LeavesOutPlaceholders()
     {
         var row = new ItemRow(
@@ -247,35 +247,29 @@ public class ItemQueryTests
             Item(PlainSword) with { StatsKnown = false, Stats = [] },
         ]);
 
-        AssertThat(ItemQuery.ChangedStats(row)).IsEmpty();
+        Assert.Empty(ItemQuery.ChangedStats(row));
     }
 
-    [TestCase]
+    [Fact]
     public void StatValue_IsThePassiveValueOrNothing()
     {
         var sword = Item(PlainSword, Stat("Weapon Value", 30, 12));
 
-        AssertThat(ItemQuery.StatValue(sword, "Weapon Value")).IsEqual(30);
-        AssertThat(ItemQuery.StatValue(sword, "Strength")).IsNull();
+        Assert.Equal(30, ItemQuery.StatValue(sword, "Weapon Value"));
+        Assert.Null(ItemQuery.StatValue(sword, "Strength"));
     }
 
-    [TestCase]
+    [Fact]
     public void CanBe_ReadsTheServersModifications()
     {
         var sword = Item(PlainSword, canBe: ["CanWhetstone", "CanSoulstone"]);
 
-        AssertThat(ItemQuery.CanBe(sword, ItemModsPossible.CanSoulstone)).IsTrue();
-        AssertThat(ItemQuery.CanBe(sword, ItemModsPossible.CanEnchant)).IsFalse();
+        Assert.True(ItemQuery.CanBe(sword, ItemModsPossible.CanSoulstone));
+        Assert.False(ItemQuery.CanBe(sword, ItemModsPossible.CanEnchant));
     }
 
     private static IReadOnlyList<ItemRow> Run(IReadOnlyList<SeenItem> items, ItemFilter filter) =>
         ItemQuery.Run(items, filter, ItemQuery.ByName, false);
-
-    private static ItemRow AssertSingle(IReadOnlyList<ItemRow> rows)
-    {
-        AssertThat(rows.Count).IsEqual(1);
-        return rows[0];
-    }
 
     private static List<string> Names(IEnumerable<ItemRow> rows) => rows.Select(row => row.Item.Name).ToList();
 

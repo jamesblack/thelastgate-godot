@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using TheLastGate.Items;
-using TheLastGate.Items.Seen;
 
-namespace TheLastGate.Help;
+namespace TheLastGate.Items.Seen;
 
 public sealed record StatFilter(string Stat, int? Least, int? Most);
 

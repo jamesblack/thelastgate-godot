@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace TheLastGate.Help;
+namespace TheLastGate.Items.Seen;
 
 // Every row item_info in the server's skill_driver.c can print for an item, in its order: at_name, then the first
 // MAXSKILL (50) names of skilltab in skill.c, then the fixed rows. /server-changes has to flag edits there.
