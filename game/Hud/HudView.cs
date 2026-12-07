@@ -101,6 +101,7 @@ public partial class HudView : Control
     private int selectedCharacter;
     private Action<byte[]> sendCommand = _ => { };
     private SessionStatsWindowView? sessionStatsWindow;
+    private string? sharingStatus;
     private SpriteLoader? sprites;
     private StatPlan statPlan = new();
     private GameState? state;
@@ -402,6 +403,7 @@ public partial class HudView : Control
         helpWindow.ShowWindow(false);
         helpWindow.ItemSource = itemSource;
         helpWindow.Catalogue = itemCatalogue;
+        helpWindow.SharingStatus = sharingStatus;
         AddEscapeActions();
         GetNode<SkillList>("%Skills").PlannerButton.Released += ClickPlannerButton;
         var optionsWindow = GetNode<OptionsWindowView>("%OptionsWindow");
@@ -884,6 +886,15 @@ public partial class HudView : Control
         DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
         DisplayServer.WindowSetSize(new Vector2I(WindowReset.Size.Width, WindowReset.Size.Height));
         state?.Chat.Add(line);
+    }
+
+    public void ShowSharingStatus(string? status)
+    {
+        sharingStatus = status;
+        if (helpWindow != null)
+        {
+            helpWindow.SharingStatus = status;
+        }
     }
 
     public void UseItemCatalogue(IItemCatalogue? catalogue)

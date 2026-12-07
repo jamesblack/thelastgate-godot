@@ -164,6 +164,34 @@ public class ItemsPageViewTests
     }
 
     [TestCase]
+    public async Task AVersionOnlyOthersHaveSeen_IsMarkedByOthers()
+    {
+        page.Catalogue = new FakeCatalogue(Found(PickAxe));
+
+        await Until(() => Texts().Contains("Pick-Axe"));
+
+        AssertThat(Texts().Count(text => text == "by others")).IsEqual(1);
+    }
+
+    [TestCase]
+    public void YourOwnItems_AreNotMarkedByOthers() => AssertThat(Texts()).NotContains("by others");
+
+    [TestCase]
+    public void TheSharingStatus_ShowsWhileSharingIsOn()
+    {
+        page.SharingStatus = "Shared 52 items at 18:17.";
+
+        AssertThat(Texts()).Contains("Shared 52 items at 18:17.");
+
+        page.SharingStatus = null;
+
+        AssertThat(
+                Shown<HudLabel>()
+                    .Any(label => label.Text.StartsWith("Shared", StringComparison.Ordinal) && label.Visible))
+            .IsFalse();
+    }
+
+    [TestCase]
     public void WithoutTheCatalogue_SaysNothingAboutIt() =>
         AssertThat(Texts().Any(text => text.Contains("shared catalogue", StringComparison.Ordinal))).IsFalse();
 

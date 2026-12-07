@@ -43,6 +43,7 @@ public partial class GameScreen : Control
     private readonly TickPacer pacer = new();
     private readonly HashSet<string> reportedUnusualData = [];
     private readonly Stopwatch sessionClock = Stopwatch.StartNew();
+    private readonly SharingReport sharingReport = new();
     private string[] characterFiles = [];
     private ServerConnection connection = null!;
     private ServerFile<DepotLayouts>? depotKeeper;
@@ -61,6 +62,7 @@ public partial class GameScreen : Control
     private SeenItemsKeeper? seenItems;
     private Action<byte[]> sendUserData = null!;
     private CatalogueClient? sharedCatalogue;
+    private ServerFile<SharedRecords>? sharedRecords;
     private CatalogueUploads? sharedUploads;
     private HashSet<AccessibilityOption> shownAccessibility = [];
     private SoundEffects soundEffects = null!;
@@ -170,6 +172,7 @@ public partial class GameScreen : Control
         depots?.Save();
         seenItems?.Save();
         sharedUploads?.Dispose();
+        sharedRecords?.Save();
         sharedCatalogue?.Dispose();
         CursorShapes.Clear();
         connection?.Dispose();
@@ -197,8 +200,37 @@ public partial class GameScreen : Control
             CatalogueClient.LiveService,
             login.Server,
             TimeProvider.System);
-        sharedUploads = new CatalogueUploads(sharedCatalogue, keeper.Items);
-        sharedUploads.Uploaded += LogCatalogueUpload;
+        sharedRecords = new ServerFile<SharedRecords>(login.Server);
+        sharedUploads = new CatalogueUploads(sharedCatalogue, keeper.Items, sharedRecords.Data);
+        sharedUploads.Uploaded += ReportCatalogueUpload;
+    }
+
+    private void ReportCatalogueUpload(CatalogueUpload upload)
+    {
+        sharedRecords?.Save();
+        sharingReport.Record(upload, DateTimeOffset.Now);
+        if (sharedUploads is { Enabled: true })
+        {
+            hudView.ShowSharingStatus(sharingReport.Text);
+        }
+
+        LogCatalogueUpload(upload);
+    }
+
+    private void ShareSeenItems(bool shared)
+    {
+        if (sharedUploads == null)
+        {
+            return;
+        }
+
+        if (shared && !sharedUploads.Enabled)
+        {
+            sharingReport.Restart();
+        }
+
+        sharedUploads.Enabled = shared;
+        hudView.ShowSharingStatus(shared ? sharingReport.Text : null);
     }
 
     private static void LogCatalogueUpload(CatalogueUpload upload)
@@ -241,10 +273,7 @@ public partial class GameScreen : Control
         gameSession.DivinerCard.Enabled = settings.DivinerCard;
         gameSession.ShiftGearSwap.Enabled = settings.ShiftGearSwap;
         hudView.UseItemCatalogue(settings.CatalogueSearch ? sharedCatalogue : null);
-        if (sharedUploads != null)
-        {
-            sharedUploads.Enabled = settings.CatalogueUpload;
-        }
+        ShareSeenItems(settings.CatalogueUpload);
 
         gameSession.GiveMore.Enabled = settings.GiveMore;
         pacer.Adaptive = settings.AdaptivePacing;
@@ -378,10 +407,7 @@ public partial class GameScreen : Control
         gameSession.ShiftGearSwap.Enabled = clientSettings.ShiftGearSwap;
         gameSession.ShiftGearSwap.Send = Counted("ShiftGearSwap", connection.SendCommand);
         hudView.UseItemCatalogue(clientSettings.CatalogueSearch ? sharedCatalogue : null);
-        if (sharedUploads != null)
-        {
-            sharedUploads.Enabled = clientSettings.CatalogueUpload;
-        }
+        ShareSeenItems(clientSettings.CatalogueUpload);
 
         // A queued use has already clicked when it was queued.
         gameSession.UseQueue.Send = Counted("UseQueue", SendQueued);

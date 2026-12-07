@@ -12,6 +12,7 @@ public class CatalogueUploadsTests
 {
     private readonly List<CatalogueUpload> reported = [];
     private List<SeenItem> log = [];
+    private SharedRecords records = null!;
     private FakeUploader uploader = null!;
     private CatalogueUploads uploads = null!;
 
@@ -21,7 +22,8 @@ public class CatalogueUploadsTests
         reported.Clear();
         log = [PickAxe, Ramsay];
         uploader = new FakeUploader();
-        uploads = new CatalogueUploads(uploader, () => log) { Enabled = true };
+        records = SharedRecords.Empty();
+        uploads = new CatalogueUploads(uploader, () => log, records) { Enabled = true };
         uploads.Uploaded += reported.Add;
     }
 
@@ -77,6 +79,42 @@ public class CatalogueUploadsTests
         await Turn(CatalogueUploads.UploadEvery);
 
         AssertThat(uploader.Batches).HasSize(1);
+    }
+
+    [TestCase]
+    public async Task ANewSession_SendsNothingAlreadyShared()
+    {
+        await Turn(CatalogueUploads.FirstUploadAfter);
+        var newer = Keyed(PickAxe with { Description = "Another pick." });
+        log.Add(newer);
+        uploads.Dispose();
+        uploads = new CatalogueUploads(uploader, () => log, SharedRecords.FromBytes(records.ToBytes())!)
+        {
+            Enabled = true,
+        };
+
+        await Turn(CatalogueUploads.FirstUploadAfter);
+
+        AssertThat(Sent(1)).ContainsExactly(newer.Key);
+    }
+
+    [TestCase]
+    public async Task ASharedTurn_MarksTheRecordsChangedSoTheyAreSaved()
+    {
+        await Turn(CatalogueUploads.FirstUploadAfter);
+
+        AssertThat(records.Changed).IsTrue();
+    }
+
+    [TestCase]
+    public async Task AFailedTurn_RemembersNothing()
+    {
+        uploader.Answer = CatalogueStatus.Unavailable;
+
+        await Turn(CatalogueUploads.FirstUploadAfter);
+
+        AssertThat(records.Changed).IsFalse();
+        AssertThat(records.Fingerprint(PickAxe.Key)).IsNull();
     }
 
     [TestCase]

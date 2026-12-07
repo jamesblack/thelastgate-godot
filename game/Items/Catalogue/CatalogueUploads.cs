@@ -13,12 +13,14 @@ public interface ICatalogueUploader
     Task<CatalogueUpload> Upload(IReadOnlyList<SeenItem> items, CancellationToken token);
 }
 
-public sealed class CatalogueUploads(ICatalogueUploader uploader, Func<IReadOnlyList<SeenItem>> seenItems) : IDisposable
+public sealed class CatalogueUploads(
+    ICatalogueUploader uploader,
+    Func<IReadOnlyList<SeenItem>> seenItems,
+    SharedRecords sent) : IDisposable
 {
     public const int BatchSize = 2000;
     public static readonly TimeSpan FirstUploadAfter = TimeSpan.FromMinutes(1);
     public static readonly TimeSpan UploadEvery = TimeSpan.FromMinutes(5);
-    private readonly Dictionary<string, string> sent = [];
 
     private readonly CancellationTokenSource stopping = new();
     private bool enabled;
@@ -81,7 +83,7 @@ public sealed class CatalogueUploads(ICatalogueUploader uploader, Func<IReadOnly
     // writes to sent, on the main thread, and never while a turn is reading it.
     private async Task<TurnResult> Send(IReadOnlyList<SeenItem> snapshot, CancellationToken token)
     {
-        var changed = snapshot.Where(item => sent.GetValueOrDefault(item.Key) != Fingerprint(item)).ToList();
+        var changed = snapshot.Where(item => sent.Fingerprint(item.Key) != Fingerprint(item)).ToList();
         if (changed.Count == 0)
         {
             return new TurnResult([], new CatalogueUpload(CatalogueStatus.Ok, 0, 0));
@@ -112,7 +114,7 @@ public sealed class CatalogueUploads(ICatalogueUploader uploader, Func<IReadOnly
     {
         foreach (var item in result.Answered)
         {
-            sent[item.Key] = Fingerprint(item);
+            sent.Remember(item.Key, Fingerprint(item));
         }
 
         Uploaded?.Invoke(result.Upload);

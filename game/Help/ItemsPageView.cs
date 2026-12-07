@@ -54,10 +54,13 @@ public partial class ItemsPageView : VBoxContainer
     private ProceduralButton formToggle = null!;
     private int generation;
     private IReadOnlyList<SeenItem> items = [];
+    private HashSet<string> localKeys = [];
     private VBoxContainer rows = null!;
     private Timer searchDelay = null!;
     private CancellationTokenSource? searching;
     private CatalogueSearch? shared;
+    private HudLabel sharingLine = null!;
+    private string? sharingStatus;
     private IReadOnlyList<string> shownRowKeys = [];
     private string? shownSortedStat;
     private ProceduralPicker sortPicker = null!;
@@ -75,6 +78,19 @@ public partial class ItemsPageView : VBoxContainer
             if (IsNodeReady())
             {
                 Refresh();
+            }
+        }
+    }
+
+    public string? SharingStatus
+    {
+        get => sharingStatus;
+        set
+        {
+            sharingStatus = value;
+            if (IsNodeReady())
+            {
+                ShowSharingStatus();
             }
         }
     }
@@ -97,6 +113,10 @@ public partial class ItemsPageView : VBoxContainer
         top.AddChild(summary);
         top.AddChild(catalogueNote);
         AddChild(top);
+
+        sharingLine = Label("", TextColour.Grey);
+        AddChild(sharingLine);
+        ShowSharingStatus();
 
         searchDelay = new Timer { OneShot = true, WaitTime = SearchDelaySeconds };
         searchDelay.Timeout += SearchCatalogue;
@@ -163,8 +183,15 @@ public partial class ItemsPageView : VBoxContainer
     public void ShowItems(IReadOnlyList<SeenItem> seen)
     {
         items = seen;
+        localKeys = seen.Select(item => item.Key).ToHashSet();
         shownRowKeys = [];
         Refresh();
+    }
+
+    private void ShowSharingStatus()
+    {
+        sharingLine.Text = sharingStatus ?? "";
+        sharingLine.Visible = sharingStatus != null;
     }
 
     private void ShowForm(bool shown)
@@ -399,7 +426,20 @@ public partial class ItemsPageView : VBoxContainer
                 Gap(),
                 CanBeCell(item),
                 Label(string.Join(", ", item.Blessings), TextColour.Orange, BlessingsWidth),
-                Label(Date(item.LastSeen), TextColour.White, SeenWidth)));
+                SeenCell(item, !localKeys.Contains(item.Key))));
+    }
+
+    private static Control SeenCell(SeenItem item, bool seenByOthers)
+    {
+        var cell = new VBoxContainer();
+        cell.AddThemeConstantOverride("separation", StatSpacing);
+        cell.AddChild(Label(Date(item.LastSeen), TextColour.White, SeenWidth));
+        if (seenByOthers)
+        {
+            cell.AddChild(Label("by others", TextColour.Grey, SeenWidth));
+        }
+
+        return cell;
     }
 
     private static Control NameCell(ItemRow row, int index, Action<int> step)

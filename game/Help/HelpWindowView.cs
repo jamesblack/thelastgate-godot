@@ -22,8 +22,22 @@ public partial class HelpWindowView : CenterContainer
     private readonly List<Control> tarotHeadings = [];
     private IItemCatalogue? catalogue;
     private ItemsPageView? itemsPage;
+    private string? sharingStatus;
 
     public IItemSource? ItemSource { get; set; }
+
+    public string? SharingStatus
+    {
+        get => sharingStatus;
+        set
+        {
+            sharingStatus = value;
+            if (itemsPage != null)
+            {
+                itemsPage.SharingStatus = value;
+            }
+        }
+    }
 
     public IItemCatalogue? Catalogue
     {
@@ -70,7 +84,7 @@ public partial class HelpWindowView : CenterContainer
             corruptorHeadings,
             HelpTopics.Corruptors.Select(group => group.Title));
 
-        itemsPage = new ItemsPageView { Visible = false, Catalogue = catalogue };
+        itemsPage = new ItemsPageView { Visible = false, Catalogue = catalogue, SharingStatus = sharingStatus };
         GetNode<Control>("%Pages/Page").AddChild(itemsPage);
 
         if (!Engine.IsEditorHint())
