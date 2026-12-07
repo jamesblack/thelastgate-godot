@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.10.0](https://github.com/jamesblack/thelastgate-godot/compare/v1.9.0...v1.10.0) (2026-12-07)
+
+
+### Features
+
+* **items:** keep a list of the identified, unmodified items you've seen, saved on your computer for each server ([b2b86d2](https://github.com/jamesblack/thelastgate-godot/commit/b2b86d29bf767f0e728d160f0ef8ebeb3f335f63))
+* **items:** remember the sprite each seen item was seen with ([f171fec](https://github.com/jamesblack/thelastgate-godot/commit/f171fecadf951c8208e496c76610422338a28389))
+* **items:** share the items you see with the shared item catalogue, as an option ([fb169ee](https://github.com/jamesblack/thelastgate-godot/commit/fb169eecb6ed3cbde166d029198aa6314c7c14f2))
+* **items:** sort generated weapons and armor with their base item, in the server's prefix and suffix order ([8458e03](https://github.com/jamesblack/thelastgate-godot/commit/8458e0331553db704a9c7329124789f31b6bd181))
+* **items:** stop re-sending items already shared with the shared item catalogue each time you log in ([417a884](https://github.com/jamesblack/thelastgate-godot/commit/417a8840f12b44af9d643759a36f9598e13c8eb9))
+* **items:** swap your gear set when a Lycanthrope shifts form, as a class helper option ([a59ece7](https://github.com/jamesblack/thelastgate-godot/commit/a59ece7da9eb1634fd4953ba852303d8f5942ad7))
+* **launcher:** clear the list of seen items from the launcher ([b2b86d2](https://github.com/jamesblack/thelastgate-godot/commit/b2b86d29bf767f0e728d160f0ef8ebeb3f335f63))
+* **windows:** add an Items page to the help window listing the items you've seen, with search, filters and sorting by stat ([8458e03](https://github.com/jamesblack/thelastgate-godot/commit/8458e0331553db704a9c7329124789f31b6bd181))
+* **windows:** let long dropdowns scroll after 10 choices ([8458e03](https://github.com/jamesblack/thelastgate-godot/commit/8458e0331553db704a9c7329124789f31b6bd181))
+* **windows:** mark the item versions on the Items page that only other players have seen ([417a884](https://github.com/jamesblack/thelastgate-godot/commit/417a8840f12b44af9d643759a36f9598e13c8eb9))
+* **windows:** search a shared catalogue of the items other players have seen from the Items page, as an option ([fb169ee](https://github.com/jamesblack/thelastgate-godot/commit/fb169eecb6ed3cbde166d029198aa6314c7c14f2))
+* **windows:** show an item's older versions, with the stats that changed in orange ([8458e03](https://github.com/jamesblack/thelastgate-godot/commit/8458e0331553db704a9c7329124789f31b6bd181))
+* **windows:** show on the Items page how sharing your items went, and when it last shared ([417a884](https://github.com/jamesblack/thelastgate-godot/commit/417a8840f12b44af9d643759a36f9598e13c8eb9))
+
+
+### Bug Fixes
+
+* **windows:** draw proper up and down arrows on dropdowns ([8458e03](https://github.com/jamesblack/thelastgate-godot/commit/8458e0331553db704a9c7329124789f31b6bd181))
+* **windows:** make buttons easier to read, with a teal fill, white text and lighter steps while hovered and pressed ([8458e03](https://github.com/jamesblack/thelastgate-godot/commit/8458e0331553db704a9c7329124789f31b6bd181))
+* **windows:** make unselected tabs easier to read ([8458e03](https://github.com/jamesblack/thelastgate-godot/commit/8458e0331553db704a9c7329124789f31b6bd181))
+
 ## [1.9.0](https://github.com/jamesblack/thelastgate-godot/compare/v1.8.0...v1.9.0) (2026-12-04)
 
 
