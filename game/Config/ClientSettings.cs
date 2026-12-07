@@ -77,6 +77,8 @@ public sealed class ClientSettings
         StubbornUse = file.GetValue(GeneralSection, "stubborn_use", false).AsBool();
         DivinerCard = file.GetValue(GeneralSection, "diviner_card", false).AsBool();
         ShiftGearSwap = file.GetValue(GeneralSection, "shift_gear_swap", false).AsBool();
+        CatalogueSearch = file.GetValue(GeneralSection, "catalogue_search", false).AsBool();
+        CatalogueUpload = file.GetValue(GeneralSection, "catalogue_upload", false).AsBool();
         DepotCharacterList = file.GetValue(GeneralSection, "depot_character_list", false).AsBool();
         GameClock = file.GetValue(GeneralSection, "game_clock", true).AsBool();
         LoadKeyBindings(file);
@@ -122,6 +124,10 @@ public sealed class ClientSettings
     public bool StubbornUse { get; set; }
     public bool DivinerCard { get; set; }
     public bool ShiftGearSwap { get; set; }
+
+    public bool CatalogueSearch { get; set; }
+
+    public bool CatalogueUpload { get; set; }
     public bool DepotCharacterList { get; set; }
     public bool GameClock { get; set; }
     public float CursorScale { get; set; }
@@ -150,6 +156,8 @@ public sealed class ClientSettings
             GeneralOption.StubbornUse => StubbornUse,
             GeneralOption.DivinerCard => DivinerCard,
             GeneralOption.ShiftGearSwap => ShiftGearSwap,
+            GeneralOption.CatalogueSearch => CatalogueSearch,
+            GeneralOption.CatalogueUpload => CatalogueUpload,
             GeneralOption.DepotCharacterList => DepotCharacterList,
             GeneralOption.GameClock => GameClock,
             _ => throw new UnreachableException(),
@@ -199,6 +207,12 @@ public sealed class ClientSettings
                     break;
                 case GeneralOption.ShiftGearSwap:
                     ShiftGearSwap = value;
+                    break;
+                case GeneralOption.CatalogueSearch:
+                    CatalogueSearch = value;
+                    break;
+                case GeneralOption.CatalogueUpload:
+                    CatalogueUpload = value;
                     break;
                 case GeneralOption.DepotCharacterList:
                     DepotCharacterList = value;
@@ -308,6 +322,8 @@ public sealed class ClientSettings
         file.SetValue(GeneralSection, "stubborn_use", StubbornUse);
         file.SetValue(GeneralSection, "diviner_card", DivinerCard);
         file.SetValue(GeneralSection, "shift_gear_swap", ShiftGearSwap);
+        file.SetValue(GeneralSection, "catalogue_search", CatalogueSearch);
+        file.SetValue(GeneralSection, "catalogue_upload", CatalogueUpload);
         file.SetValue(GeneralSection, "depot_character_list", DepotCharacterList);
         file.SetValue(GeneralSection, "game_clock", GameClock);
         file.SetValue(

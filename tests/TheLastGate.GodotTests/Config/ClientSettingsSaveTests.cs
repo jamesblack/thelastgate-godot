@@ -62,6 +62,22 @@ public class ClientSettingsSaveTests
         AssertThat(ClientSettings.Load().DepotCharacterList).IsEqual(isOn);
     }
 
+    [TestCase(GeneralOption.CatalogueSearch, "catalogue_search")]
+    [TestCase(GeneralOption.CatalogueUpload, "catalogue_upload")]
+    public void TheSharedCatalogueOptions_AreSavedInGeneralAndStartOff(GeneralOption option, string key)
+    {
+        var settings = ClientSettings.Load();
+        AssertThat(GeneralOptions.Rows.First(row => row.Option == option).Default).IsFalse();
+        settings[option] = true;
+
+        settings.Save();
+        var file = new ConfigFile();
+        file.Load(SettingsPath);
+
+        AssertThat(file.GetValue("general", key, false).AsBool()).IsTrue();
+        AssertThat(ClientSettings.Load()[option]).IsTrue();
+    }
+
     [TestCase]
     public void Save_ErasesTheSpikesMacrosSection()
     {

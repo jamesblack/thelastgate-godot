@@ -1,13 +1,18 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Godot;
 using TheLastGate.Assets;
 using TheLastGate.Hud;
 using TheLastGate.Items;
+using TheLastGate.Items.Catalogue;
 using TheLastGate.Items.Seen;
 using TheLastGate.Procedural;
+using Timer = Godot.Timer;
 
 namespace TheLastGate.Help;
 
@@ -33,21 +38,46 @@ public partial class ItemsPageView : VBoxContainer
     private const int StatsWidth = StatNameWidth + 2 * ValueWidth + RequiredWidth + 3 * RowSeparation;
     private const int FormLabelWidth = 70;
     private const float LineMiddle = 0.5f;
+    private const double SearchDelaySeconds = 0.4;
+    private const string CatalogueDown = "The shared catalogue isn't available right now.";
     private static readonly StyleBoxFlat StripeStyle = new() { BgColor = new Color(1, 1, 1, 0.05f) };
     private readonly Dictionary<string, int> chosenVersions = [];
 
     private readonly List<(ProceduralPicker Stat, LineEdit Least, LineEdit Most, Control Row)> statFilters = [];
+
+    private IItemCatalogue? catalogue;
+    private HudLabel catalogueNote = null!;
     private ProceduralButton descending = null!;
     private ProceduralCheckBox enchantable = null!;
     private VBoxContainer filterRows = null!;
     private VBoxContainer form = null!;
     private ProceduralButton formToggle = null!;
+    private int generation;
     private IReadOnlyList<SeenItem> items = [];
     private VBoxContainer rows = null!;
+    private Timer searchDelay = null!;
+    private CancellationTokenSource? searching;
+    private CatalogueSearch? shared;
+    private IReadOnlyList<string> shownRowKeys = [];
+    private string? shownSortedStat;
     private ProceduralPicker sortPicker = null!;
     private ProceduralCheckBox soulstoneable = null!;
     private HudLabel summary = null!;
     private LineEdit textField = null!;
+
+    public IItemCatalogue? Catalogue
+    {
+        get => catalogue;
+        set
+        {
+            catalogue = value;
+            shared = null;
+            if (IsNodeReady())
+            {
+                Refresh();
+            }
+        }
+    }
 
     public override void _Ready()
     {
@@ -61,9 +91,16 @@ public partial class ItemsPageView : VBoxContainer
         formToggle.Pressed += () => ShowForm(!form.Visible);
         summary = Label("", TextColour.Grey);
         summary.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        catalogueNote = Label("", TextColour.Grey);
+        catalogueNote.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         top.AddChild(formToggle);
         top.AddChild(summary);
+        top.AddChild(catalogueNote);
         AddChild(top);
+
+        searchDelay = new Timer { OneShot = true, WaitTime = SearchDelaySeconds };
+        searchDelay.Timeout += SearchCatalogue;
+        AddChild(searchDelay);
 
         form = new VBoxContainer();
         form.AddThemeConstantOverride("separation", 4);
@@ -121,9 +158,12 @@ public partial class ItemsPageView : VBoxContainer
         WindowOverlays.Lift(this);
     }
 
+    public override void _ExitTree() => StopSearching();
+
     public void ShowItems(IReadOnlyList<SeenItem> seen)
     {
         items = seen;
+        shownRowKeys = [];
         Refresh();
     }
 
@@ -167,6 +207,81 @@ public partial class ItemsPageView : VBoxContainer
 
     private void Refresh()
     {
+        generation++;
+        StopSearching();
+        if (catalogue == null)
+        {
+            ShowRows(Arrange(items, [], Query()));
+            return;
+        }
+
+        ArrangeOffTheMainThread();
+        searchDelay.Start();
+    }
+
+    // Typing, or a newer search, starts a new generation, and an answer for an older one is dropped.
+    private async void ArrangeOffTheMainThread()
+    {
+        var started = generation;
+        var local = items;
+        var sharedRows = shared?.Rows ?? [];
+        var query = Query();
+        var page = await Task.Run(() => Arrange(local, sharedRows, query));
+        if (started == generation && IsInsideTree())
+        {
+            ShowRows(page);
+        }
+    }
+
+    // Even the start of a request can block (Windows looks up the system proxy before the first await), so the whole
+    // search runs on a worker thread.
+    private async void SearchCatalogue()
+    {
+        if (catalogue is not { } searched)
+        {
+            return;
+        }
+
+        StopSearching();
+        var started = generation;
+        var search = new CancellationTokenSource();
+        searching = search;
+        var token = search.Token;
+        var local = items;
+        var query = Query();
+        try
+        {
+            var (result, page) = await Task.Run(
+                async () =>
+                {
+                    var found = await searched
+                        .Search(query.Filter, query.SortBy, query.Descending, token)
+                        .ConfigureAwait(false);
+                    return (found, Arrange(local, found.Rows, query));
+                },
+                token);
+            if (token.IsCancellationRequested || started != generation || !IsInsideTree())
+            {
+                return;
+            }
+
+            shared = result;
+            ShowRows(page);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private void StopSearching()
+    {
+        searchDelay.Stop();
+        searching?.Cancel();
+        searching = null;
+    }
+
+    private (ItemFilter Filter, string SortBy, bool Descending) Query()
+    {
         var sortBy = ItemQuery.SortChoices[sortPicker.Selected];
         var filter = new ItemFilter(
             textField.Text,
@@ -178,26 +293,61 @@ public partial class ItemsPageView : VBoxContainer
                 .ToList(),
             enchantable.Checked,
             soulstoneable.Checked);
-        var shown = ItemQuery.Run(items, filter, sortBy, descending.On);
-        var sortedStat = ItemStatNames.All.Contains(sortBy) ? sortBy : null;
+        return (filter, sortBy, descending.On);
+    }
 
-        summary.Text = $"{shown.Count} of {items.Select(item => item.Name).Distinct().Count()} items";
+    private static PageRows Arrange(
+        IReadOnlyList<SeenItem> local,
+        IReadOnlyList<CatalogueRow> sharedRows,
+        (ItemFilter Filter, string SortBy, bool Descending) query)
+    {
+        var merged = CatalogueMerge.With(local, sharedRows);
+        var shown = ItemQuery.Run(merged.Items, query.Filter, query.SortBy, query.Descending);
+        return new PageRows(
+            shown,
+            local.Select(item => item.Name).Distinct().Count() + merged.SharedNames,
+            merged.SharedNames,
+            ItemStatNames.All.Contains(query.SortBy) ? query.SortBy : null);
+    }
+
+    private void ShowRows(PageRows page)
+    {
+        summary.Text = $"{page.Shown.Count} of {page.Known} items";
+        catalogueNote.Text = catalogue == null ? "" : CatalogueText(shared, page.SharedNames);
+        var shownKeys = page.Shown.Select(row => string.Join(",", row.Versions.Select(item => item.Key))).ToList();
+        if (page.SortedStat == shownSortedStat && shownKeys.SequenceEqual(shownRowKeys))
+        {
+            return;
+        }
+
+        shownSortedStat = page.SortedStat;
+        shownRowKeys = shownKeys;
         foreach (var child in rows.GetChildren())
         {
             rows.RemoveChild(child);
             child.QueueFree();
         }
 
-        foreach (var row in shown)
+        foreach (var row in page.Shown)
         {
             if (rows.GetChildCount() > 0)
             {
                 rows.AddChild(Separator());
             }
 
-            rows.AddChild(ItemLine(row, sortedStat));
+            rows.AddChild(ItemLine(row, page.SortedStat));
         }
     }
+
+    private static string CatalogueText(CatalogueSearch? search, int sharedNames) => search?.Status switch
+    {
+        null or CatalogueStatus.Cancelled => "Searching the shared catalogue...",
+        CatalogueStatus.Ok when search.Total > search.Rows.Count =>
+            $"{sharedNames} from the shared catalogue, and more there: narrow the search to see them.",
+        CatalogueStatus.Ok => $"{sharedNames} from the shared catalogue.",
+        CatalogueStatus.Unavailable or CatalogueStatus.RateLimited => CatalogueDown,
+        _ => throw new UnreachableException(),
+    };
 
     private static Control Header() =>
         Row(
@@ -463,4 +613,6 @@ public partial class ItemsPageView : VBoxContainer
         field.CustomMinimumSize = new Vector2(width, 0);
         return field;
     }
+
+    private sealed record PageRows(IReadOnlyList<ItemRow> Shown, int Known, int SharedNames, string? SortedStat);
 }

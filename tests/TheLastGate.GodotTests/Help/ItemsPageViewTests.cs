@@ -1,12 +1,16 @@
+using System.Collections.Concurrent;
 using GdUnit4;
 using Godot;
 using TheLastGate.Assets;
 using TheLastGate.Help;
 using TheLastGate.Hud;
+using TheLastGate.Items.Catalogue;
 using TheLastGate.Items.Seen;
 using TheLastGate.Procedural;
 using TheLastGate.World;
 using static GdUnit4.Assertions;
+using static TheLastGate.GodotTests.Items.Catalogue.CatalogueRecords;
+using Environment = System.Environment;
 
 namespace TheLastGate.GodotTests.Help;
 
@@ -127,6 +131,73 @@ public class ItemsPageViewTests
         AssertThat(Texts()).NotContains("Damascus Dual-Sword");
     }
 
+    [TestCase]
+    public async Task WithTheCatalogue_ShowsItsItemsBesideYourOwn()
+    {
+        page.Catalogue = new FakeCatalogue(Found(PickAxe));
+
+        await Until(() => Texts().Contains("1 from the shared catalogue."));
+
+        AssertThat(Texts()).Contains("4 of 4 items", "Pick-Axe");
+    }
+
+    [TestCase]
+    public async Task WhenTheCatalogueIsDown_ShowsYourOwnItemsAndSaysSo()
+    {
+        page.Catalogue = new FakeCatalogue(CatalogueSearch.Failed(CatalogueStatus.Unavailable));
+
+        await Until(() => Texts().Contains("The shared catalogue isn't available right now."));
+
+        AssertThat(Texts()).Contains("3 of 3 items", Cloak);
+    }
+
+    [TestCase]
+    public async Task TheCatalogue_IsSearchedOffTheMainThread()
+    {
+        var mainThread = Environment.CurrentManagedThreadId;
+        var catalogue = new FakeCatalogue(Found(PickAxe));
+        page.Catalogue = catalogue;
+
+        await Until(() => !catalogue.Threads.IsEmpty);
+
+        AssertThat(catalogue.Threads.Single()).IsNotEqual(mainThread);
+    }
+
+    [TestCase]
+    public void WithoutTheCatalogue_SaysNothingAboutIt() =>
+        AssertThat(Texts().Any(text => text.Contains("shared catalogue", StringComparison.Ordinal))).IsFalse();
+
+    [TestCase]
+    public async Task Typing_SearchesTheCatalogueOnceTheTypingStops()
+    {
+        var catalogue = new FakeCatalogue(Found(PickAxe));
+        page.Catalogue = catalogue;
+        await Until(() => catalogue.Searches.Count == 1);
+
+        var field = NameField();
+        foreach (var typed in new[] { "p", "pi", "pic" })
+        {
+            field.Text = typed;
+            field.EmitSignal(LineEdit.SignalName.TextChanged, field.Text);
+        }
+
+        await Until(() => catalogue.Searches.Count == 2);
+        await Tree.ToSignal(Tree.CreateTimer(0.6), SceneTreeTimer.SignalName.Timeout);
+        AssertThat(catalogue.Searches.Select(search => search.Text).ToList()).ContainsExactly("", "pic");
+    }
+
+    private static CatalogueSearch Found(params SeenItem[] versions) =>
+        new(CatalogueStatus.Ok, [new CatalogueRow(versions[0].Name, false, versions)], 1);
+
+    private static async Task Until(Func<bool> condition)
+    {
+        var deadline = Time.GetTicksMsec() + 3000;
+        while (!condition() && Time.GetTicksMsec() < deadline)
+        {
+            await Tree.ToSignal(Tree, SceneTree.SignalName.ProcessFrame);
+        }
+    }
+
     private static SeenItem Item(
         string name,
         DateTimeOffset seen,
@@ -153,4 +224,22 @@ public class ItemsPageViewTests
 
     private static void Press(Node button) =>
         button.GetNode<ClickArea>("Click").EmitSignal(ClickArea.SignalName.Released, Variant.From(MapButton.Left));
+
+    private sealed class FakeCatalogue(CatalogueSearch answer) : IItemCatalogue
+    {
+        public ConcurrentQueue<ItemFilter> Searches { get; } = [];
+
+        public ConcurrentQueue<int> Threads { get; } = [];
+
+        public Task<CatalogueSearch> Search(
+            ItemFilter filter,
+            string sortBy,
+            bool descending,
+            CancellationToken token)
+        {
+            Threads.Enqueue(Environment.CurrentManagedThreadId);
+            Searches.Enqueue(filter);
+            return Task.FromResult(answer);
+        }
+    }
 }

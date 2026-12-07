@@ -28,7 +28,7 @@ public sealed class SeenItems(SeenItemLog log) : IServerData<SeenItems>
 
     // System.Text.Json leaves a missing or null member null whatever its declared type, and a record missing one
     // would only fail later, in the middle of the game.
-    private static bool IsWhole(SeenItem? item) =>
+    public static bool IsWhole(SeenItem? item) =>
         item is
         {
             Key: not null,

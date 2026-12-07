@@ -20,9 +20,23 @@ public partial class HelpWindowView : CenterContainer
 
     private readonly List<Control> corruptorHeadings = [];
     private readonly List<Control> tarotHeadings = [];
+    private IItemCatalogue? catalogue;
     private ItemsPageView? itemsPage;
 
     public IItemSource? ItemSource { get; set; }
+
+    public IItemCatalogue? Catalogue
+    {
+        get => catalogue;
+        set
+        {
+            catalogue = value;
+            if (itemsPage != null)
+            {
+                itemsPage.Catalogue = value;
+            }
+        }
+    }
 
     public event Action? ClosePressed;
 
@@ -56,7 +70,7 @@ public partial class HelpWindowView : CenterContainer
             corruptorHeadings,
             HelpTopics.Corruptors.Select(group => group.Title));
 
-        itemsPage = new ItemsPageView { Visible = false };
+        itemsPage = new ItemsPageView { Visible = false, Catalogue = catalogue };
         GetNode<Control>("%Pages/Page").AddChild(itemsPage);
 
         if (!Engine.IsEditorHint())

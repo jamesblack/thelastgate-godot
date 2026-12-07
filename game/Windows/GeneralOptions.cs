@@ -21,6 +21,8 @@ public enum GeneralOption
     DivinerCard,
     ShiftGearSwap,
     DepotCharacterList,
+    CatalogueSearch,
+    CatalogueUpload,
     GameClock,
 }
 
@@ -107,6 +109,16 @@ public static class GeneralOptions
         new(
             GeneralOption.DepotCharacterList,
             "Show your characters and their depot pages beside the depot window.",
+            false,
+            OptionSection.Miscellaneous),
+        new(
+            GeneralOption.CatalogueSearch,
+            "Items page: also search the shared catalogue of items other players have seen.",
+            false,
+            OptionSection.Miscellaneous),
+        new(
+            GeneralOption.CatalogueUpload,
+            "Share the items you see with the shared catalogue. Sends item details only, nothing about you or your characters.",
             false,
             OptionSection.Miscellaneous),
         new(

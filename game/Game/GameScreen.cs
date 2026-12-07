@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Reflection;
 using Godot;
 using TheLastGate.Assets;
@@ -12,6 +13,7 @@ using TheLastGate.Config;
 using TheLastGate.Hud;
 using TheLastGate.Hud.Depot;
 using TheLastGate.Items;
+using TheLastGate.Items.Catalogue;
 using TheLastGate.Macros;
 using TheLastGate.Map;
 using TheLastGate.Net;
@@ -58,6 +60,8 @@ public partial class GameScreen : Control
     private ScreenGammaLayer? screenGamma;
     private SeenItemsKeeper? seenItems;
     private Action<byte[]> sendUserData = null!;
+    private CatalogueClient? sharedCatalogue;
+    private CatalogueUploads? sharedUploads;
     private HashSet<AccessibilityOption> shownAccessibility = [];
     private SoundEffects soundEffects = null!;
     private SpriteLoader? sprites;
@@ -107,6 +111,7 @@ public partial class GameScreen : Control
         SaveMapsWhenTheConnectionEnds();
         exploredMap?.Advance(TimeSpan.FromSeconds(delta));
         seenItems?.Advance(TimeSpan.FromSeconds(delta));
+        sharedUploads?.Advance(TimeSpan.FromSeconds(delta));
 
         if (!newCharacterSaved && connection.State == ConnectionState.Connected
             && login.Handshake.CreatedKey is { } createdKey)
@@ -164,6 +169,8 @@ public partial class GameScreen : Control
         mapNotes?.Save();
         depots?.Save();
         seenItems?.Save();
+        sharedUploads?.Dispose();
+        sharedCatalogue?.Dispose();
         CursorShapes.Clear();
         connection?.Dispose();
         sprites?.Dispose();
@@ -185,6 +192,25 @@ public partial class GameScreen : Control
         gameState.ItemLooks.LookKept += (look, sprite) => keeper.See(look, sprite, DateTimeOffset.UtcNow);
         seenItems = keeper;
         hudView.UseItemSource(keeper);
+        sharedCatalogue = new CatalogueClient(
+            new HttpClientHandler(),
+            CatalogueClient.LiveService,
+            login.Server,
+            TimeProvider.System);
+        sharedUploads = new CatalogueUploads(sharedCatalogue, keeper.Items);
+        sharedUploads.Uploaded += LogCatalogueUpload;
+    }
+
+    private static void LogCatalogueUpload(CatalogueUpload upload)
+    {
+        if (upload.Status != CatalogueStatus.Ok)
+        {
+            GD.Print($"Shared item catalogue: upload not sent ({upload.Status}), trying again later.");
+        }
+        else if (upload.Accepted + upload.Rejected > 0)
+        {
+            GD.Print($"Shared item catalogue: {upload.Accepted} items accepted, {upload.Rejected} rejected.");
+        }
     }
 
     // The current client saves its maps when the connection fails, in case the game is closed straight after.
@@ -214,6 +240,12 @@ public partial class GameScreen : Control
         gameSession.StubbornUse.Enabled = settings.StubbornUse;
         gameSession.DivinerCard.Enabled = settings.DivinerCard;
         gameSession.ShiftGearSwap.Enabled = settings.ShiftGearSwap;
+        hudView.UseItemCatalogue(settings.CatalogueSearch ? sharedCatalogue : null);
+        if (sharedUploads != null)
+        {
+            sharedUploads.Enabled = settings.CatalogueUpload;
+        }
+
         gameSession.GiveMore.Enabled = settings.GiveMore;
         pacer.Adaptive = settings.AdaptivePacing;
         screenGamma?.ShowGamma(settings.ScreenGamma);
@@ -345,6 +377,11 @@ public partial class GameScreen : Control
         gameSession.DivinerCard.Send = Counted("DivinerCard", connection.SendCommand);
         gameSession.ShiftGearSwap.Enabled = clientSettings.ShiftGearSwap;
         gameSession.ShiftGearSwap.Send = Counted("ShiftGearSwap", connection.SendCommand);
+        hudView.UseItemCatalogue(clientSettings.CatalogueSearch ? sharedCatalogue : null);
+        if (sharedUploads != null)
+        {
+            sharedUploads.Enabled = clientSettings.CatalogueUpload;
+        }
 
         // A queued use has already clicked when it was queued.
         gameSession.UseQueue.Send = Counted("UseQueue", SendQueued);

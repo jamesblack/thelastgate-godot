@@ -25,6 +25,8 @@ public class GeneralOptionsTests
                 (GeneralOption.GiveMore, OptionSection.Miscellaneous),
                 (GeneralOption.UseQueue, OptionSection.Miscellaneous),
                 (GeneralOption.DepotCharacterList, OptionSection.Miscellaneous),
+                (GeneralOption.CatalogueSearch, OptionSection.Miscellaneous),
+                (GeneralOption.CatalogueUpload, OptionSection.Miscellaneous),
                 (GeneralOption.StubbornUse, OptionSection.Experimental),
                 (GeneralOption.DivinerCard, OptionSection.ClassHelpers),
                 (GeneralOption.ShiftGearSwap, OptionSection.ClassHelpers));
@@ -68,6 +70,8 @@ public class GeneralOptionsTests
     [TestCase(GeneralOption.DivinerCard)]
     [TestCase(GeneralOption.ShiftGearSwap)]
     [TestCase(GeneralOption.DepotCharacterList)]
+    [TestCase(GeneralOption.CatalogueSearch)]
+    [TestCase(GeneralOption.CatalogueUpload)]
     public void Rows_LeaveTheGodotOptionsOffToBehaveLikeTheCurrentClient(GeneralOption option)
     {
         var row = GeneralOptions.Rows.Single(row => row.Option == option);
