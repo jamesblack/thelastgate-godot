@@ -169,6 +169,47 @@ public class ItemLooksTests
     }
 
     [Fact]
+    public void EndOfTick_AsksAgainHalfAMinuteAfterAnItemNeverAnswered()
+    {
+        FetchInventorySlot(5, Sword);
+
+        Ticks(630);
+        Assert.Equal(2, sent.Count);
+        Ticks(1);
+
+        Assert.Equal([ItemLook(5), ItemLook(5), ItemLook(5), ItemLook(5)], sent);
+    }
+
+    [Fact]
+    public void EndOfTick_AsksAgainHalfAMinuteAfterGivingUpOnMismatchedAnswers()
+    {
+        FetchInventorySlot(5, Sword);
+        AnswerDifferently();
+        Ticks(50);
+        AnswerDifferently();
+        sent.Clear();
+
+        Ticks(598);
+        Assert.Empty(sent);
+        Ticks(1);
+
+        Assert.Equal([ItemLook(5), ItemLook(5)], sent);
+    }
+
+    [Fact]
+    public void Reset_WaitsFifteenSecondsBeforeFetchingAfterALogin()
+    {
+        looks.Reset();
+        looks.SlotChanged(ItemSlotKind.Worn, Head, Shield);
+
+        Ticks(299);
+        Assert.Empty(sent);
+        Ticks(1);
+
+        Assert.Equal([GearLook(Head), GearLook(Head)], sent);
+    }
+
+    [Fact]
     public void EndOfTick_RetriesAMismatchedAnswerOnceThenGivesUp()
     {
         FetchInventorySlot(5, Sword);

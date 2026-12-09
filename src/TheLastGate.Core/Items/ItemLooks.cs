@@ -1,6 +1,7 @@
 using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
+using System.Diagnostics;
 using TheLastGate.Net;
 using TheLastGate.Profiling;
 using TheLastGate.State;
@@ -21,18 +22,20 @@ public sealed record ManualLook(ItemSlotKind Kind, int Index, int Sprite);
 // so a tooltip can show the moment the mouse rests on an item.
 public sealed class ItemLooks
 {
+    private const int TicksPerSecond = 20;
     private const int DebounceTicks = 4;
     private const int RefetchTicks = 40;
     private const int TimeoutTicks = 30;
     private const int LateReplyTicks = 100;
     private const int ManualPauseTicks = 20;
+    private const int FailedRetryTicks = 30 * TicksPerSecond;
+    private const int LoginPauseTicks = 15 * TicksPerSecond;
     private const int MaxFailures = 2;
     private const int MaxHeaderless = 64;
     private const int MaxHandoffs = 8;
     private const int ActionOffset = 1;
     private const int GearSlotOffset = ActionOffset + sizeof(int);
     private const int IdentifySkill = 52;
-    private const int TicksPerSecond = 20;
     private const int WeaponStaleTicks = 5 * TicksPerSecond;
 
     private readonly List<(ItemSlotKind Kind, int Index, int Sprite)> arrivals = [];
@@ -54,7 +57,7 @@ public sealed class ItemLooks
     {
         this.chat = chat;
         capture = new LookCapture(Resolve, ManualAnswered, IdentifyAnswered);
-        Reset();
+        Forget();
     }
 
     public Action<byte[]> SendLook { get; set; } = _ => { };
@@ -79,7 +82,15 @@ public sealed class ItemLooks
             || ((ClientCommand)packet[0] == ClientCommand.Inventory
                 && ReadValue(packet, ActionOffset) == (int)InventoryAction.LookAtGear));
 
+    // The server is so busy just after a login that looks are answered after they time out, which would leave the
+    // worn items marked as never answering.
     public void Reset()
+    {
+        Forget();
+        pauseUntil = tick + LoginPauseTicks;
+    }
+
+    private void Forget()
     {
         capture.Abandon();
         Refill(inventory);
@@ -137,7 +148,7 @@ public sealed class ItemLooks
 
         if (headerless.Contains(sprite))
         {
-            slot.State = SlotState.Failed;
+            Fail(slot);
         }
         else if (slot.State != SlotState.Dirty)
         {
@@ -364,7 +375,7 @@ public sealed class ItemLooks
         var released = capture.Abandon();
         if (FlightSlot() is { } slot)
         {
-            // No reply at all means the item never announces itself, as with shrines; stop asking.
+            // No reply at all means the item never announces itself, as with shrines; stop asking for a while.
             if (released.Count == 0)
             {
                 if (headerless.Count < MaxHeaderless)
@@ -372,7 +383,7 @@ public sealed class ItemLooks
                     headerless.Add(slot.Sprite);
                 }
 
-                slot.State = SlotState.Failed;
+                Fail(slot);
             }
             else
             {
@@ -391,12 +402,18 @@ public sealed class ItemLooks
         slot.Failures++;
         if (slot.Failures >= MaxFailures)
         {
-            slot.State = SlotState.Failed;
+            Fail(slot);
             return;
         }
 
         slot.State = SlotState.Dirty;
         slot.DirtyTick = tick;
+    }
+
+    private void Fail(Slot slot)
+    {
+        slot.State = SlotState.Failed;
+        slot.FailedTick = tick;
     }
 
     private void Release(IReadOnlyList<LogLine> lines)
@@ -443,8 +460,13 @@ public sealed class ItemLooks
     }
 
     private bool ReadyToFetch(Slot slot) =>
-        slot.State == SlotState.Dirty && tick - slot.DirtyTick >= DebounceTicks
-        && tick - slot.LastFetchTick >= RefetchTicks;
+        slot.State switch
+        {
+            SlotState.Dirty => tick - slot.DirtyTick >= DebounceTicks && tick - slot.LastFetchTick >= RefetchTicks,
+            SlotState.Failed => tick - slot.FailedTick >= FailedRetryTicks,
+            SlotState.Empty or SlotState.Ready => false,
+            _ => throw new UnreachableException(),
+        };
 
     private void StartFetch(ItemSlotKind kind, int index, Slot slot)
     {
@@ -480,6 +502,7 @@ public sealed class ItemLooks
         public int DirtyTick { get; set; }
         public int LastFetchTick { get; set; }
         public int ReadyTick { get; set; }
+        public int FailedTick { get; set; }
         public int Failures { get; set; }
 
         public Slot Copy() => (Slot)MemberwiseClone();
@@ -501,6 +524,7 @@ public sealed class ItemLooks
             DirtyTick = origin.DirtyTick;
             LastFetchTick = origin.LastFetchTick;
             ReadyTick = origin.ReadyTick;
+            FailedTick = origin.FailedTick;
             Failures = origin.Failures;
         }
 

@@ -2,8 +2,10 @@ using GdUnit4;
 using Godot;
 using TheLastGate.GodotTests.Hud;
 using TheLastGate.Help;
+using TheLastGate.Hud;
 using TheLastGate.Items.Seen;
 using TheLastGate.Procedural;
+using TheLastGate.World;
 using static GdUnit4.Assertions;
 
 namespace TheLastGate.GodotTests.Help;
@@ -14,6 +16,9 @@ public class HelpWindowViewTests
 {
     private const string PagePath = "%Pages/Page/";
     private const int ItemsTab = 3;
+
+    private static readonly SeenStat[] TenStats =
+        Enumerable.Range(1, 10).Select(stat => new SeenStat($"Stat {stat}", "Plain", stat, 0, null, "")).ToArray();
 
     private HelpWindowView view = null!;
 
@@ -147,9 +152,47 @@ public class HelpWindowViewTests
         await ShowPage(ItemsTab);
 
         var page = view.GetNode(PagePath).GetChildren().OfType<ItemsPageView>().Single();
+        var deadline = Time.GetTicksMsec() + 3000;
+        while (!Texts(page).Contains("2 of 2 items") && Time.GetTicksMsec() < deadline)
+        {
+            await NextFrame();
+        }
+
         AssertThat(page.IsVisibleInTree()).IsTrue();
         AssertThat(Texts(page)).Contains("2 of 2 items", "Titanium Sword");
     }
+
+    [TestCase]
+    public async Task TheWindow_StaysOneSizeOnEveryPageAndWithTheSearchFormOpen()
+    {
+        var frame = view.GetNode<Control>("Window/Frame");
+        var firstPage = frame.Size;
+        view.ItemSource = new FixedItems
+        {
+            Shown = Enumerable.Range(1, 25).Select(number => Item($"Ring {number}") with { Stats = TenStats }).ToList(),
+        };
+        view.ShowWindow(true);
+        await ShowPage(ItemsTab);
+        var page = view.GetNode(PagePath).GetChildren().OfType<ItemsPageView>().Single();
+        foreach (var caption in new[] { "Search", "Add stat filter", "Add stat filter" })
+        {
+            Press(Buttons(page).First(button => button.Caption == caption));
+        }
+
+        await NextFrame();
+        await NextFrame();
+
+        AssertThat(frame.Size).IsEqual(firstPage);
+    }
+
+    private static IEnumerable<ProceduralButton> Buttons(Node node) =>
+        node.GetChildren()
+            .SelectMany(child => child is ProceduralButton button
+                ? Buttons(child).Prepend(button)
+                : Buttons(child));
+
+    private static void Press(Node button) =>
+        button.GetNode<ClickArea>("Click").EmitSignal(ClickArea.SignalName.Released, Variant.From(MapButton.Left));
 
     private static SeenItem Item(string name) =>
         new SeenItem(name, name, true, "", [], [], [], [], [], DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch)

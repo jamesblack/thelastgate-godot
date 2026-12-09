@@ -9,6 +9,10 @@ Each font ships with its licence beside it as `<name>-ofl.txt`, or `<name>-licen
 | `dogicapixel-regular.ttf` | Dogica Pixel, by Roberto Mocci | SIL Open Font License 1.1 |
 | `volter-goldfish.ttf` | Volter (Goldfish), made by Sulake for Habbo Hotel | Distributed as freeware, with no licence text |
 
+## `stray/`
+
+Stray, the FontStruction by MaowCraft1282 (https://fontstruct.com/fontstructions/show/2147152), licensed under Creative Commons Attribution-NoDerivatives 3.0. It isn't offered in the options: chat lines and names draw each character their font lacks as a Stray letter. The folder holds the font's archive exactly as downloaded, because its licence forbids changing the font and its readme asks that every file travels with it. Its line spacing is trimmed when drawn (`UnreadableFont`), never in the file.
+
 ## `fonts.json`
 
 The list the options window offers, in the order shown. Each entry has:

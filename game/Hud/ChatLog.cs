@@ -111,12 +111,21 @@ public partial class ChatLog : Control
         }
 
         var font = fonts.For((TextColour)line.Font);
+        foreach (var run in UnreadableText.Runs(line.Text, character => font.Font.HasChar(character)))
+        {
+            AddRun(run.Text, run.Unreadable ? UnreadableFont.For(font) : font);
+        }
+
+        hasLines = true;
+    }
+
+    private void AddRun(string runText, GameFont font)
+    {
         text.PushFont(font.Font, font.Size);
         text.PushColor(font.Tint);
-        text.AddText(line.Text);
+        text.AddText(runText);
         text.Pop();
         text.Pop();
-        hasLines = true;
     }
 
     private void ScrollBy(int lines)

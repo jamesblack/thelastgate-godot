@@ -21,6 +21,8 @@ public class ItemsPageViewTests
     private const string Cloak = "Cloak of Shadows";
     private const string BraveSword = "Bear's Damascus Dual-Sword of Braveness";
     private const string GodAxe = "Titanium Axe";
+    private const string CloakEffect = "When equipped, 20% of damage taken is dealt to Endurance first.";
+    private const string OldEffect = "When equipped, it hums.";
 
     private static readonly DateTimeOffset Morning = new(2026, 12, 5, 9, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset Evening = new(2026, 12, 5, 21, 0, 0, TimeSpan.Zero);
@@ -30,17 +32,18 @@ public class ItemsPageViewTests
     private static SceneTree Tree => (SceneTree)Engine.GetMainLoop();
 
     [BeforeTest]
-    public void ShowThePage()
+    public async Task ShowThePage()
     {
         page = new ItemsPageView();
         Tree.Root.AddChild(page);
         page.ShowItems(
         [
-            Item(Cloak, Morning, ["CanEnchant"], Stat("Willpower", 5)),
-            Item(BraveSword, Morning, ["CanWhetstone"], Stat("Weapon Value", 37)),
+            Item(Cloak, Morning, ["CanEnchant"], Stat("Willpower", 5)) with { Effects = [CloakEffect] },
+            Item(BraveSword, Morning, ["CanWhetstone"], Stat("Weapon Value", 37)) with { Effects = [OldEffect] },
             Item(BraveSword, Evening, ["CanWhetstone"], Stat("Weapon Value", 39)),
             Item(GodAxe, Evening, []) with { StatsKnown = false, Stats = [], Blessings = ["Kwai"] },
         ]);
+        await Until(() => Texts().Contains("3 of 3 items"));
     }
 
     [AfterTest]
@@ -69,6 +72,30 @@ public class ItemsPageViewTests
     {
         AssertThat(Label("Enchanted").Colour).IsEqual(TextColour.Purple);
         AssertThat(Label("Whetstoned").Colour).IsEqual(TextColour.Orange);
+    }
+
+    [TestCase]
+    public void AnItemsEffects_ShowAboveItsStatsInPurple()
+    {
+        AssertThat(Label(CloakEffect).Colour).IsEqual(TextColour.Purple);
+        AssertThat(Texts().IndexOf(CloakEffect)).IsLess(Texts().IndexOf("Willpower"));
+    }
+
+    [TestCase]
+    public void TheFirstStatRow_StaysUnstripedBelowEffects()
+    {
+        var backing = (PanelContainer)Label("Willpower").GetParent().GetParent();
+        AssertThat(backing.GetThemeStylebox("panel")).IsInstanceOf<StyleBoxEmpty>();
+    }
+
+    [TestCase]
+    public void EachVersion_ShowsOnlyItsOwnEffects()
+    {
+        AssertThat(Texts()).NotContains(OldEffect);
+
+        Press(Glyph("<"));
+
+        AssertThat(Texts()).Contains(OldEffect);
     }
 
     [TestCase]
@@ -121,14 +148,38 @@ public class ItemsPageViewTests
     }
 
     [TestCase]
-    public void TypingAName_KeepsOnlyMatchingItems()
+    public async Task TypingAName_KeepsOnlyMatchingItems()
     {
-        var field = NameField();
-        field.Text = "cloak";
-        field.EmitSignal(LineEdit.SignalName.TextChanged, field.Text);
+        Type("cloak");
+
+        await Until(() => Texts().Contains("1 of 3 items"));
 
         AssertThat(Texts()).Contains("1 of 3 items", Cloak);
         AssertThat(Texts()).NotContains("Damascus Dual-Sword");
+    }
+
+    [TestCase]
+    public async Task Typing_FiltersOnlyOnceTheTypingHasPaused()
+    {
+        Type("cloak");
+
+        await Seconds(0.1);
+        AssertThat(Texts()).Contains("3 of 3 items");
+
+        Type("cloa");
+        await Seconds(0.1);
+        AssertThat(Texts()).Contains("3 of 3 items");
+
+        await Until(() => Texts().Contains("1 of 3 items"));
+        AssertThat(Texts()).Contains("1 of 3 items");
+    }
+
+    [TestCase]
+    public void ShowItems_FiltersOffTheMainThread()
+    {
+        page.ShowItems([Item(Cloak, Morning, [])]);
+
+        AssertThat(Texts()).NotContains("1 of 1 items");
     }
 
     [TestCase]
@@ -202,17 +253,67 @@ public class ItemsPageViewTests
         page.Catalogue = catalogue;
         await Until(() => catalogue.Searches.Count == 1);
 
-        var field = NameField();
         foreach (var typed in new[] { "p", "pi", "pic" })
         {
-            field.Text = typed;
-            field.EmitSignal(LineEdit.SignalName.TextChanged, field.Text);
+            Type(typed);
         }
 
         await Until(() => catalogue.Searches.Count == 2);
-        await Tree.ToSignal(Tree.CreateTimer(0.6), SceneTreeTimer.SignalName.Timeout);
+        await Seconds(0.6);
         AssertThat(catalogue.Searches.Select(search => search.Text).ToList()).ContainsExactly("", "pic");
     }
+
+    [TestCase]
+    public async Task AnOlderLocalFilter_NeverReplacesTheCataloguesAnswer()
+    {
+        page.Catalogue = new FakeCatalogue(Found(PickAxe));
+
+        await Until(() => Texts().Contains("1 from the shared catalogue."));
+        await Seconds(0.2);
+
+        AssertThat(Texts()).Contains("4 of 4 items", "1 from the shared catalogue.");
+    }
+
+    [TestCase]
+    public async Task AHiddenPage_SearchesTheCatalogueOnlyOnceItIsShown()
+    {
+        var catalogue = new FakeCatalogue(Found(PickAxe));
+        page.Visible = false;
+        page.Catalogue = catalogue;
+
+        await Seconds(0.3);
+        AssertThat(catalogue.Searches.Count).IsEqual(0);
+
+        page.Visible = true;
+        await Until(() => catalogue.Searches.Count == 1);
+        AssertThat(catalogue.Searches.Count).IsEqual(1);
+    }
+
+    [TestCase]
+    public async Task ManyItems_ShowTwentyAPageWithAPager()
+    {
+        page.ShowItems(Enumerable.Range(1, 25).Select(number => Item($"Ring {number:00}", Morning, [])).ToList());
+        await Until(() => Texts().Contains("Page 1 of 2"));
+
+        AssertThat(Rings()).IsEqual(20);
+
+        Press(Shown<GlyphButton>().Last(button => button.Glyph == ">"));
+
+        AssertThat(Texts()).Contains("Page 2 of 2", "25 of 25 items");
+        AssertThat(Rings()).IsEqual(5);
+    }
+
+    private int Rings() => Texts().Count(text => text.StartsWith("Ring ", StringComparison.Ordinal));
+
+    private void Type(string text)
+    {
+        var field = NameField();
+        field.Text = text;
+        field.EmitSignal(LineEdit.SignalName.TextChanged, field.Text);
+    }
+
+    private static async Task Seconds(double seconds) =>
+        await Tree.ToSignal(Tree.CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
 
     private static CatalogueSearch Found(params SeenItem[] versions) =>
         new(CatalogueStatus.Ok, [new CatalogueRow(versions[0].Name, false, versions)], 1);

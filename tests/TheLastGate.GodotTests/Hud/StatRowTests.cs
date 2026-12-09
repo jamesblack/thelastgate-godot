@@ -12,6 +12,7 @@ namespace TheLastGate.GodotTests.Hud;
 public class StatRowTests
 {
     private static readonly StatLine Raisable = new("Axe", TextColour.Yellow, 4, 109, true, 9);
+    private static readonly StatLine LongNumbers = new("Axe", TextColour.Yellow, 9999, 99999, true, 99999999);
     private static readonly MetaLine Offense = new("Attack Speed", TextColour.Green, "2.63", "%");
 
     private StatRow row = null!;
@@ -44,16 +45,27 @@ public class StatRowTests
     }
 
     [TestCase]
-    public async Task TheColumns_KeepTheArtsWidthsInBothLayouts()
+    public async Task TheColumns_KeepTheirWidthsInBothLayouts()
     {
         row.Show(Raisable, 0, true);
         await Frame();
         AssertThat(Widths("%NameCell", "%CurrentCell", "%RaiseArea", "%LowerArea", "%CostCell"))
-            .ContainsExactly(131f, 23f, 13f, 13f, 48f);
+            .ContainsExactly(128f, 26f, 13f, 13f, 48f);
 
         row.ShowMeta(Offense, 3);
         await Frame();
-        AssertThat(Widths("%NameCell", "%ValueCell", "%AffixCell")).ContainsExactly(131f, 49f, 48f);
+        AssertThat(Widths("%NameCell", "%ValueCell", "%AffixCell")).ContainsExactly(128f, 49f, 48f);
+    }
+
+    [TestCase]
+    public async Task LongNumbers_LeaveTheColumnsTheirWidths()
+    {
+        row.Show(LongNumbers, 0, true);
+        await Frame();
+
+        AssertThat(Widths("%NameCell", "%CurrentCell", "%RaiseArea", "%LowerArea", "%CostCell"))
+            .ContainsExactly(128f, 26f, 13f, 13f, 48f);
+        AssertThat(row.Size.X).IsEqual(228f);
     }
 
     private static async Task Frame()

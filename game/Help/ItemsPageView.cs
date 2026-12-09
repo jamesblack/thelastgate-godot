@@ -32,13 +32,15 @@ public partial class ItemsPageView : VBoxContainer
     private const int SeenWidth = 90;
     private const int StatSpacing = 3;
     private const int MenuRows = 10;
+    private const int RowsPerPage = 20;
+    private const int ListLeastHeight = 120;
     private const int ColumnGap = 16;
     private const int RowSeparation = 8;
     private const int RequiredWidth = 70;
     private const int StatsWidth = StatNameWidth + 2 * ValueWidth + RequiredWidth + 3 * RowSeparation;
     private const int FormLabelWidth = 70;
     private const float LineMiddle = 0.5f;
-    private const double SearchDelaySeconds = 0.4;
+    private const double TypingPauseSeconds = 0.15;
     private const string CatalogueDown = "The shared catalogue isn't available right now.";
     private static readonly StyleBoxFlat StripeStyle = new() { BgColor = new Color(1, 1, 1, 0.05f) };
     private readonly Dictionary<string, int> chosenVersions = [];
@@ -46,17 +48,25 @@ public partial class ItemsPageView : VBoxContainer
     private readonly List<(ProceduralPicker Stat, LineEdit Least, LineEdit Most, Control Row)> statFilters = [];
 
     private IItemCatalogue? catalogue;
+    private int catalogueAnswered;
     private HudLabel catalogueNote = null!;
     private ProceduralButton descending = null!;
     private ProceduralCheckBox enchantable = null!;
     private VBoxContainer filterRows = null!;
     private VBoxContainer form = null!;
     private ProceduralButton formToggle = null!;
+    private PageRows found = new([], 0, 0, null);
     private int generation;
     private IReadOnlyList<SeenItem> items = [];
     private HashSet<string> localKeys = [];
+    private GlyphButton nextPage = null!;
+    private bool outOfDate;
+    private int pageIndex;
+    private HudLabel pageLabel = null!;
+    private HBoxContainer pager = null!;
+    private GlyphButton previousPage = null!;
     private VBoxContainer rows = null!;
-    private Timer searchDelay = null!;
+    private ScrollContainer scroll = null!;
     private CancellationTokenSource? searching;
     private CatalogueSearch? shared;
     private HudLabel sharingLine = null!;
@@ -67,6 +77,7 @@ public partial class ItemsPageView : VBoxContainer
     private ProceduralCheckBox soulstoneable = null!;
     private HudLabel summary = null!;
     private LineEdit textField = null!;
+    private Timer typingPause = null!;
 
     public IItemCatalogue? Catalogue
     {
@@ -118,16 +129,16 @@ public partial class ItemsPageView : VBoxContainer
         AddChild(sharingLine);
         ShowSharingStatus();
 
-        searchDelay = new Timer { OneShot = true, WaitTime = SearchDelaySeconds };
-        searchDelay.Timeout += SearchCatalogue;
-        AddChild(searchDelay);
+        typingPause = new Timer { OneShot = true, WaitTime = TypingPauseSeconds };
+        typingPause.Timeout += Refresh;
+        AddChild(typingPause);
 
         form = new VBoxContainer();
         form.AddThemeConstantOverride("separation", 4);
         AddChild(form);
 
         textField = Field("Name", 260);
-        textField.TextChanged += _ => Refresh();
+        textField.TextChanged += _ => typingPause.Start();
         form.AddChild(Row(FormLabel("Name"), textField));
 
         sortPicker = GD.Load<PackedScene>(PickerScenePath).Instantiate<ProceduralPicker>();
@@ -161,11 +172,11 @@ public partial class ItemsPageView : VBoxContainer
 
         AddChild(Header());
 
-        var scroll = new ScrollContainer
+        scroll = new ScrollContainer
         {
             SizeFlagsVertical = SizeFlags.ExpandFill,
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-            CustomMinimumSize = new Vector2(0, 300),
+            CustomMinimumSize = new Vector2(0, ListLeastHeight),
         };
         rows = new VBoxContainer();
         rows.AddThemeConstantOverride("separation", 4);
@@ -173,6 +184,22 @@ public partial class ItemsPageView : VBoxContainer
         scroll.AddChild(rows);
         AddChild(scroll);
         ProceduralScrollBar.StyleScrollContainer(scroll);
+
+        previousPage = Glyph("<", true, () => ShowPage(pageIndex - 1));
+        nextPage = Glyph(">", true, () => ShowPage(pageIndex + 1));
+        pageLabel = Label("", TextColour.Grey);
+        pageLabel.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        pager = Row(previousPage, pageLabel, nextPage);
+        pager.Visible = false;
+        AddChild(pager);
+
+        VisibilityChanged += () =>
+        {
+            if (outOfDate)
+            {
+                Refresh();
+            }
+        };
 
         ShowForm(false);
         WindowOverlays.Lift(this);
@@ -217,8 +244,8 @@ public partial class ItemsPageView : VBoxContainer
             stat.Select(index);
             Refresh();
         };
-        least.TextChanged += _ => Refresh();
-        most.TextChanged += _ => Refresh();
+        least.TextChanged += _ => typingPause.Start();
+        most.TextChanged += _ => typingPause.Start();
         var entry = (stat, least, most, (Control)row);
         remove.Pressed += () =>
         {
@@ -236,17 +263,18 @@ public partial class ItemsPageView : VBoxContainer
     {
         generation++;
         StopSearching();
-        if (catalogue == null)
+        outOfDate = !IsVisibleInTree();
+        if (outOfDate)
         {
-            ShowRows(Arrange(items, [], Query()));
             return;
         }
 
         ArrangeOffTheMainThread();
-        searchDelay.Start();
+        SearchCatalogue();
     }
 
-    // Typing, or a newer search, starts a new generation, and an answer for an older one is dropped.
+    // Every change starts a new generation, and an answer for an older one is dropped. The local answer uses the last
+    // search's shared rows, so it is dropped too once this generation's catalogue answer has been shown.
     private async void ArrangeOffTheMainThread()
     {
         var started = generation;
@@ -254,7 +282,7 @@ public partial class ItemsPageView : VBoxContainer
         var sharedRows = shared?.Rows ?? [];
         var query = Query();
         var page = await Task.Run(() => Arrange(local, sharedRows, query));
-        if (started == generation && IsInsideTree())
+        if (started == generation && catalogueAnswered != started && IsInsideTree())
         {
             ShowRows(page);
         }
@@ -269,7 +297,6 @@ public partial class ItemsPageView : VBoxContainer
             return;
         }
 
-        StopSearching();
         var started = generation;
         var search = new CancellationTokenSource();
         searching = search;
@@ -293,6 +320,7 @@ public partial class ItemsPageView : VBoxContainer
             }
 
             shared = result;
+            catalogueAnswered = started;
             ShowRows(page);
         }
         catch (OperationCanceledException)
@@ -302,7 +330,7 @@ public partial class ItemsPageView : VBoxContainer
 
     private void StopSearching()
     {
-        searchDelay.Stop();
+        typingPause.Stop();
         searching?.Cancel();
         searching = null;
     }
@@ -349,20 +377,33 @@ public partial class ItemsPageView : VBoxContainer
 
         shownSortedStat = page.SortedStat;
         shownRowKeys = shownKeys;
+        found = page;
+        ShowPage(0);
+    }
+
+    private void ShowPage(int index)
+    {
+        var pages = Math.Max(1, (found.Shown.Count + RowsPerPage - 1) / RowsPerPage);
+        pageIndex = Math.Clamp(index, 0, pages - 1);
+        pager.Visible = pages > 1;
+        pageLabel.Text = $"Page {pageIndex + 1} of {pages}";
+        previousPage.Disabled = pageIndex == 0;
+        nextPage.Disabled = pageIndex == pages - 1;
+        scroll.ScrollVertical = 0;
         foreach (var child in rows.GetChildren())
         {
             rows.RemoveChild(child);
             child.QueueFree();
         }
 
-        foreach (var row in page.Shown)
+        foreach (var row in found.Shown.Skip(pageIndex * RowsPerPage).Take(RowsPerPage))
         {
             if (rows.GetChildCount() > 0)
             {
                 rows.AddChild(Separator());
             }
 
-            rows.AddChild(ItemLine(row, page.SortedStat));
+            rows.AddChild(ItemLine(row, found.SortedStat));
         }
     }
 
@@ -485,20 +526,25 @@ public partial class ItemsPageView : VBoxContainer
             return stats;
         }
 
+        foreach (var effect in item.Effects)
+        {
+            stats.AddChild(Label(effect, TextColour.Purple, StatsWidth));
+        }
+
+        var statRows = 0;
         foreach (var stat in item.Stats.Where(stat => !IsRequirement(stat)))
         {
             var (passive, active) = Values(stat);
             stats.AddChild(
                 Striped(
                     StatRow(stat.Name, passive, active, Requirement(stat), Highlight(stat, sortedStat, changed)),
-                    stats.GetChildCount()));
+                    statRows++));
         }
 
         foreach (var stat in item.Stats.Where(IsRequirement))
         {
             var text = stat.Kind == "Rank" ? $"{stat.Name}: {stat.RankName}" : $"{stat.Name}: {stat.Passive}";
-            stats.AddChild(
-                Striped(Label(text, Highlight(stat, sortedStat, changed), StatsWidth), stats.GetChildCount()));
+            stats.AddChild(Striped(Label(text, Highlight(stat, sortedStat, changed), StatsWidth), statRows++));
         }
 
         return stats;
