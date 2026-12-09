@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.11.0](https://github.com/jamesblack/thelastgate-godot/compare/v1.10.0...v1.11.0) (2026-12-09)
+
+
+### Features
+
+* **windows:** show an item's effects, such as its innate enchantment, on the Items page ([892583a](https://github.com/jamesblack/thelastgate-godot/commit/892583a68ffa2af572e21c9e1acd9bab9e17349e))
+* **windows:** show the Items page 20 items at a time, with page buttons ([892583a](https://github.com/jamesblack/thelastgate-godot/commit/892583a68ffa2af572e21c9e1acd9bab9e17349e))
+
+
+### Bug Fixes
+
+* **hud:** keep the skill and attribute columns a fixed width, so 4-digit values no longer stretch them ([892583a](https://github.com/jamesblack/thelastgate-godot/commit/892583a68ffa2af572e21c9e1acd9bab9e17349e))
+* **hud:** show characters the chat font lacks as blood-red Stray letters, so they no longer stretch chat lines ([892583a](https://github.com/jamesblack/thelastgate-godot/commit/892583a68ffa2af572e21c9e1acd9bab9e17349e))
+* **items:** stop item tooltips getting stuck on "Fetching item details..." after logging in or a lag spike ([892583a](https://github.com/jamesblack/thelastgate-godot/commit/892583a68ffa2af572e21c9e1acd9bab9e17349e))
+* **windows:** keep the Help window the same size on every page ([892583a](https://github.com/jamesblack/thelastgate-godot/commit/892583a68ffa2af572e21c9e1acd9bab9e17349e))
+* **windows:** stop the Items page search hitching the game, and search once you pause typing ([892583a](https://github.com/jamesblack/thelastgate-godot/commit/892583a68ffa2af572e21c9e1acd9bab9e17349e))
+
 ## [1.10.0](https://github.com/jamesblack/thelastgate-godot/compare/v1.9.0...v1.10.0) (2026-12-07)
 
 
