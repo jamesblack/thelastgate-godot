@@ -146,10 +146,10 @@ internal static class LookCommands
         switch (slot)
         {
             case WeaponSmithSlot:
-                OpenShop(state, ShopKind.WeaponSmith, state.Shop);
+                OpenSmith(state, ShopKind.WeaponSmith);
                 break;
             case ArmourSmithSlot:
-                OpenShop(state, ShopKind.ArmourSmith, state.Shop);
+                OpenSmith(state, ShopKind.ArmourSmith);
                 break;
             case < PlayerState.SmithSlots:
                 state.Player.SmithItems[slot] = new ItemSlot(
@@ -158,6 +158,15 @@ internal static class LookCommands
                     reader.ReadByte(),
                     reader.ReadByte());
                 break;
+        }
+    }
+
+    // The server sends the smith's opening again whenever the item in its first slot changes, stack size included.
+    private static void OpenSmith(GameState state, ShopKind kind)
+    {
+        if (state.OpenShop != kind)
+        {
+            OpenShop(state, kind, state.Shop);
         }
     }
 

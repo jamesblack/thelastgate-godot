@@ -108,7 +108,7 @@ public static class ItemEffects
         new("Improved Nei's Claw", "Mana/100 to Spell Bonus", true),
         new("Superbia", "Aptitude x0.1", true),
         new("Cudgel of Kwai", "Hit and Parry use the higher", false),
-        new("Quicksilver", "Move speed/30 to Hit and Parry", false),
+        new("Quicksilver", "Move speed/20 to Hit and Parry", false),
         new("Excalibur", "Attack speed/5 to WV", false),
     ];
 

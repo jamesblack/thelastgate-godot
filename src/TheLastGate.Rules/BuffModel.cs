@@ -56,6 +56,8 @@ public sealed class BuffModelInput : IEquatable<BuffModelInput>
     // In hundredths: 100 is 1.00x.
     public int SpellMultiplier { get; set; }
 
+    public bool UnshiftedLycanth { get; set; }
+
     public int SpellBonus { get; set; }
 
     public int SpellAptitude { get; set; }
@@ -99,9 +101,9 @@ public sealed class BuffModelInput : IEquatable<BuffModelInput>
         && (Divisor, SpellMultiplier, SpellBonus, SpellAptitude, RaceModifier, ReducedItemBuffs, ServerWeapon)
         == (other.Divisor, other.SpellMultiplier, other.SpellBonus, other.SpellAptitude, other.RaceModifier,
             other.ReducedItemBuffs, other.ServerWeapon)
-        && (ServerArmor, TarotCards, UncappedHitpoints, PlannedHitpoints, UncappedMana, PlannedMana)
+        && (ServerArmor, TarotCards, UncappedHitpoints, PlannedHitpoints, UncappedMana, PlannedMana, UnshiftedLycanth)
         == (other.ServerArmor, other.TarotCards, other.UncappedHitpoints, other.PlannedHitpoints, other.UncappedMana,
-            other.PlannedMana)
+            other.PlannedMana, other.UnshiftedLycanth)
         && SpellKnown.SequenceEqual(other.SpellKnown)
         && SpellSkills.SequenceEqual(other.SpellSkills)
         && Active.SequenceEqual(other.Active)
@@ -116,6 +118,7 @@ public sealed class BuffModelInput : IEquatable<BuffModelInput>
         {
             Divisor = Divisor,
             SpellMultiplier = SpellMultiplier,
+            UnshiftedLycanth = UnshiftedLycanth,
             SpellBonus = SpellBonus,
             SpellAptitude = SpellAptitude,
             RaceModifier = RaceModifier,
@@ -598,7 +601,8 @@ public static class BuffModel
     private static int CastPower(BuffModelInput input, int skillValue, int aptitude, int plannedBonus)
     {
         var spellBonus = TarotMath.Has(input.TarotCards, TarotCard.StarReversed) ? 0 : plannedBonus;
-        var power = Math.Min((skillValue + spellBonus) * input.SpellMultiplier / PercentBase, 2 * aptitude);
+        var multiplier = input.UnshiftedLycanth ? PercentBase : input.SpellMultiplier;
+        var power = Math.Min((skillValue + spellBonus) * multiplier / PercentBase, 2 * aptitude);
         return Math.Max(0, power);
     }
 

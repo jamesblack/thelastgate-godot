@@ -132,6 +132,20 @@ public class ShopCommandsTests
     }
 
     [Fact]
+    public void Smith_ResentWhileOpen_DoesNotOpenAgain()
+    {
+        var state = new GameState();
+        var opened = new List<ShopKind>();
+        state.ShopOpened += opened.Add;
+
+        Process(state, SmithCommand(4, 0, 0, 0));
+        Process(state, SmithCommand(0, 4321, 5, 0), SmithCommand(4, 0, 0, 0));
+
+        Assert.Equal([ShopKind.WeaponSmith], opened);
+        Assert.Equal(new ItemSlot(4321, 0, 5, 0), state.Player.SmithItems[0]);
+    }
+
+    [Fact]
     public void Smith_SetsAnItemSlotWithoutOpening()
     {
         var state = new GameState();

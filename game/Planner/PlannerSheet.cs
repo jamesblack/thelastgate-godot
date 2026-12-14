@@ -221,6 +221,7 @@ public sealed class PlannerSheet
         {
             Divisor = SkillPreview.AttributeDivisor(Game.HardMode),
             SpellMultiplier = multiplier,
+            UnshiftedLycanth = Is(Lycanth) && !Is(Kindred.Shifted),
             SpellBonus = Meta(SpellBonus) ?? 0,
             SpellAptitude = aptitude,
             RaceModifier = SpellRaceModifier(Game.Kindred),

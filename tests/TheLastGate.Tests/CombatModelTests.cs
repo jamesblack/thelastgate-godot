@@ -193,8 +193,8 @@ public class CombatModelTests
         input.Lycanth = true;
         input.EmptySlots = 4;
         Plan(CombatSkill.Ferocity, 40, 60);
-        Assert.Equal(34, CombatModel.Compute(input).Weapon);
-        Assert.Equal(24, CombatModel.Compute(input).Armor);
+        Assert.Equal(35, CombatModel.Compute(input).Weapon);
+        Assert.Equal(25, CombatModel.Compute(input).Armor);
 
         input.Lycanth = false;
         Assert.Equal(30, CombatModel.Compute(input).Weapon);

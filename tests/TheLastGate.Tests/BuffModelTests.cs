@@ -72,6 +72,19 @@ public class BuffModelTests
     }
 
     [Fact]
+    public void AnUnshiftedLycanth_CastsWithoutTheMultiplier()
+    {
+        var input = Fixture();
+        input.SpellBonus = 10;
+        var unmultiplied = BuffModel.Compute(input).CastPower[Bless];
+
+        input.SpellMultiplier = 150;
+        input.UnshiftedLycanth = true;
+
+        Assert.Equal(unmultiplied, BuffModel.Compute(input).CastPower[Bless]);
+    }
+
+    [Fact]
     public void PlannedWillpower_FeedsBless()
     {
         var input = Fixture();

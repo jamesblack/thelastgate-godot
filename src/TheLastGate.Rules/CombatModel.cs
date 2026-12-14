@@ -162,7 +162,9 @@ public static class CombatModel
     private const int OffhandDivisor = 4;
     private const int RampartDivisor = 8;
     private const int HandDivisor = 4;
+    private const int FerocityEmptySlotWeight = 4;
     private const int FerocityEmptySlotDivisor = 10;
+    private const int FerocityDivisor = 10;
 
     private static readonly string[] WeaponNameTable =
         ["Unarmed", "Claw", "Dagger", "Sword", "Axe", "Staff", "Two-Handed", "Spear", "Greataxe"];
@@ -352,7 +354,8 @@ public static class CombatModel
         }
 
         var ferocity = SkillValue(input, skills, CombatSkill.Ferocity);
-        return (ferocity / 2 + ferocity * input.EmptySlots / FerocityEmptySlotDivisor) / 4;
+        return (ferocity + ferocity * FerocityEmptySlotWeight * input.EmptySlots / FerocityEmptySlotDivisor)
+            / FerocityDivisor;
     }
 
     private static int WeaponValueTerm(CombatModelInput input, int[] skills)
