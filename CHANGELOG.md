@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.11.1](https://github.com/jamesblack/thelastgate-godot/compare/v1.11.0...v1.11.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **planner:** follow the server's new Ferocity formula ([2d4c472](https://github.com/jamesblack/thelastgate-godot/commit/2d4c47213ec22f881e932126059ecb32a6945442))
+* **planner:** leave the spell multiplier off an unshifted Lycanthrope's Bless, Enhance and Protect ([2d4c472](https://github.com/jamesblack/thelastgate-godot/commit/2d4c47213ec22f881e932126059ecb32a6945442))
+* **planner:** show Quicksilver's new movement speed step ([2d4c472](https://github.com/jamesblack/thelastgate-godot/commit/2d4c47213ec22f881e932126059ecb32a6945442))
+* **windows:** stop a blacksmith stack change closing your other windows ([2d4c472](https://github.com/jamesblack/thelastgate-godot/commit/2d4c47213ec22f881e932126059ecb32a6945442))
+* **windows:** update six corruptor descriptions in Help to the server's values ([2d4c472](https://github.com/jamesblack/thelastgate-godot/commit/2d4c47213ec22f881e932126059ecb32a6945442))
+
 ## [1.11.0](https://github.com/jamesblack/thelastgate-godot/compare/v1.10.0...v1.11.0) (2026-12-09)
 
 
